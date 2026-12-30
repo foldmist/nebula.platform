@@ -4,26 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#f5f6f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>NEBULA</title>
 <style>
 /* ==================== 设计令牌 ==================== */
+/* 雾灰日光：低对比、冷灰分层，品牌青绿只作点缀，不刺眼 */
 :root{
- --bg:#f4f6f8; --surface:#ffffff; --surface-2:#eef1f4; --surface-3:#e6eaee;
- --text:#182230; --text-2:#5b6878; --text-3:#98a3b0;
- --line:rgba(24,34,48,.075); --line-2:rgba(24,34,48,.13);
- --brand:#00c2b2; --brand-2:#00a99b; --brand-soft:rgba(0,194,178,.11);
- --blue:#2f7cf6; --gold:#ff9f2e; --red:#ff5f6d;
- --shadow:0 3px 16px rgba(30,48,70,.055); --shadow-lg:0 12px 36px rgba(30,48,70,.13);
- --r:16px; --r-s:11px; --sp:14px;
+ --bg:#f4f6f9; --surface:#ffffff; --surface-2:#f0f3f7; --surface-3:#e6ebf1;
+ --text:#16202e; --text-2:#59677a; --text-3:#96a2b1;
+ --line:rgba(22,32,46,.065); --line-2:rgba(22,32,46,.12);
+ --brand:#12b3a4; --brand-2:#0b978b; --brand-soft:rgba(18,179,164,.10);
+ --blue:#3b7ce8; --gold:#e99b35; --red:#e95f6c;
+ --shadow:0 2px 12px rgba(24,40,64,.045); --shadow-lg:0 14px 38px rgba(24,40,64,.12);
+ --r:18px; --r-s:12px; --sp:14px;
  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
  --tabh:58px;
 }
+/* 深空夜色：更沉的底、更柔的面，青绿提亮但不过曝 */
 html[data-theme="dark"]{
- --bg:#0e1218; --surface:#171d26; --surface-2:#1e2530; --surface-3:#262f3c;
- --text:#eef3f8; --text-2:#9babbd; --text-3:#69798c;
- --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.14);
- --brand:#22d3c0; --brand-2:#12b6a5; --brand-soft:rgba(34,211,192,.13);
- --shadow:0 3px 16px rgba(0,0,0,.24); --shadow-lg:0 12px 36px rgba(0,0,0,.45);
+ --bg:#0b1017; --surface:#141b24; --surface-2:#1b2330; --surface-3:#232d3b;
+ --text:#eaf0f7; --text-2:#98a8bb; --text-3:#67778b;
+ --line:rgba(255,255,255,.06); --line-2:rgba(255,255,255,.13);
+ --brand:#2ad0bb; --brand-2:#16b3a2; --brand-soft:rgba(42,208,187,.12);
+ --shadow:0 3px 16px rgba(0,0,0,.26); --shadow-lg:0 14px 40px rgba(0,0,0,.48);
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0;height:100%;overflow:hidden}
@@ -31,20 +35,21 @@ body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMac
  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;outline:none}
 button{cursor:pointer;touch-action:manipulation}
-button:active{opacity:.72}
+button:active{opacity:.72;transform:scale(.985)}
 img{display:block;max-width:100%}
 ::-webkit-scrollbar{display:none}
 *{scrollbar-width:none}
-.app{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;--toph:55px}
+.app{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;--toph:calc(55px + var(--sat))}
 
 /* ==================== 顶栏 ==================== */
 .top{position:absolute;top:0;left:0;right:0;height:var(--toph);box-sizing:border-box;
- display:flex;align-items:center;gap:10px;padding:9px var(--sp);
+ display:flex;align-items:center;gap:10px;padding:calc(9px + var(--sat)) var(--sp) 9px;
  background:var(--surface);border-bottom:1px solid var(--line);z-index:12;
  transition:transform .22s ease,opacity .22s ease}
 .app.no-top .top{display:none}
 .app.collapsed .top{transform:translateY(-100%);opacity:0;pointer-events:none}
-.top .logo{font-size:17px;font-weight:900;letter-spacing:.5px;color:var(--brand);flex:none}
+.top .logo{font-size:17px;font-weight:900;letter-spacing:.6px;flex:none;
+  background:linear-gradient(100deg,var(--brand),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
 .top .search{flex:1;min-width:0;height:36px;border-radius:12px;background:var(--surface-2);
  display:flex;align-items:center;gap:7px;padding:0 11px;color:var(--text-3);font-size:12.5px}
 .top .search i{font-style:normal;font-size:14px}
@@ -87,7 +92,7 @@ html[data-reduce="1"] .view.on{animation:none}
 /* ==================== 通用组件 ==================== */
 .card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line)}
 .sec{display:flex;align-items:center;gap:6px;margin:18px 2px 10px}
-.sec h2{margin:0;font-size:15px;font-weight:800}
+.sec h2{margin:0;font-size:16px;font-weight:800;letter-spacing:.2px}
 .sec .more{margin-left:auto;font-size:11px;color:var(--text-3);font-weight:600}
 .hint{font-size:11px;color:var(--text-3);line-height:1.6}
 .rscroll{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:3px;margin-bottom:12px;
@@ -95,11 +100,13 @@ html[data-reduce="1"] .view.on{animation:none}
 .rscroll::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;
  color:var(--text-2);background:var(--surface-2);white-space:nowrap}
-.chip.on{color:#fff;background:var(--brand)}
+.chip.on{color:#fff;background:linear-gradient(100deg,var(--brand),var(--brand-2));box-shadow:0 4px 12px var(--brand-soft)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 16px;
  border-radius:12px;font-size:12.5px;font-weight:700;background:var(--surface-2);color:var(--text)}
-.btn.pri{background:linear-gradient(100deg,var(--brand),var(--brand-2));color:#fff}
+.btn.pri{background:linear-gradient(100deg,var(--brand),var(--brand-2));color:#fff;box-shadow:0 5px 16px var(--brand-soft)}
 .btn.sm{padding:6px 12px;font-size:11.5px;border-radius:10px}
+.btn.danger{color:var(--red);background:rgba(255,95,109,.10)}
+.btn.danger.pri{color:#fff;background:linear-gradient(100deg,#ff7a85,var(--red))}
 .btn:disabled{opacity:.42}
 .empty{padding:44px 18px;text-align:center;color:var(--text-3);font-size:12px;line-height:1.8}
 .empty .ea{font-size:38px;margin-bottom:8px;opacity:.6}
@@ -195,7 +202,8 @@ html[data-reduce="1"] .view.on{animation:none}
 .mrow:first-child{border-radius:var(--r) var(--r) 0 0}
 .mrow:last-child{border-radius:0 0 var(--r) var(--r);border-bottom:0}
 .mrow .mi{width:44px;height:44px;border-radius:13px;object-fit:cover;flex:none;background:var(--surface-2);
- display:grid;place-items:center;font-size:20px}
+ display:grid;place-items:center;font-size:20px;overflow:hidden}
+.mrow .mi img{width:100%;height:100%;object-fit:cover}
 .mrow .mb{flex:1;min-width:0}
 .mrow .mb b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .mb b i{font-style:normal;font-size:9px;font-weight:600;color:var(--text-3);
@@ -203,6 +211,35 @@ html[data-reduce="1"] .view.on{animation:none}
 .mrow .mb p{margin:3px 0 0;font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .mr{text-align:right;flex:none;font-size:10px;color:var(--text-3)}
 .mrow .mr i{display:block;width:7px;height:7px;border-radius:50%;background:var(--red);margin:7px 0 0 auto}
+.sadd{flex:none;padding:6px 11px;border-radius:10px;font-size:11px;font-weight:800;
+ color:#fff;background:linear-gradient(100deg,var(--brand),var(--brand-2))}
+.sadd.on{color:var(--text-2);background:var(--surface-2)}
+@media(max-width:340px){.sadd{padding:6px 8px;font-size:10px}}
+
+/* ==================== 好友私信 ==================== */
+.dmhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.dmhead>span,.dmhead>img{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+ font-size:19px;background:var(--surface-2);object-fit:cover;flex:none}
+.dmhead div{min-width:0}.dmhead b{display:block;font-size:13.5px;font-weight:800}
+.dmhead small{display:block;font-size:10px;color:var(--text-3);margin-top:2px}
+.dmlist{max-height:min(46vh,380px);min-height:120px;overflow-y:auto;overflow-x:hidden;
+ -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+ display:flex;flex-direction:column;gap:10px;padding:4px 2px 8px}
+.dm{display:flex;flex-direction:column;align-items:flex-start;max-width:82%}
+.dm.me{align-self:flex-end;align-items:flex-end}
+.dm .bb{padding:9px 12px;border-radius:14px 14px 14px 4px;background:var(--surface-2);
+ font-size:12.5px;line-height:1.6;word-break:break-word;white-space:pre-wrap}
+.dm.me .bb{border-radius:14px 14px 4px 14px;color:#fff;
+ background:linear-gradient(100deg,var(--brand),var(--brand-2))}
+.dm .bimg{width:100%;max-width:210px;object-fit:contain;border-radius:12px;
+ background:var(--surface-2);border:1px solid var(--line)}
+.dm small{font-size:9px;color:var(--text-3);margin-top:4px}
+.dmbar{display:flex;align-items:center;gap:8px;margin-top:10px}
+.dmbar input{flex:1;min-width:0;height:38px;padding:0 12px;border-radius:12px;
+ background:var(--surface-2);border:1px solid var(--line);font-size:12.5px}
+.dmbar .btn{flex:none;height:38px}
+html.ios .dmbar input{font-size:16px}
+@media(max-width:340px){.dm{max-width:88%}.dm .bimg{max-width:170px}}
 
 /* ==================== 我的游戏 ==================== */
 .mine-top{display:flex;align-items:center;gap:11px;padding:14px;border-radius:var(--r);
@@ -701,13 +738,33 @@ html[data-noflexgap] .pfi>*:last-child,html[data-noflexgap] .btn>*:last-child{ma
  background:var(--surface-2)}
 .picsel.hasimg .btn{flex:none}
 .picsel.hasimg .hint{white-space:normal}
+/* ==================== iOS 专项 ==================== */
+/* 由启动时的平台检测加 html.ios；不污染安卓 / 老内核的等价写法 */
+html.ios button,html.ios input,html.ios textarea,html.ios select{
+ -webkit-appearance:none;appearance:none}
+/* 不再全局重置 border-radius：那会把 .btn/.chip/.go 的圆角一起抹成方角 */
+html.ios .field input,html.ios .field textarea,html.ios .field select,
+html.ios .cmwrite input,html.ios .picsel input{font-size:16px}
+html.ios .field input,html.ios .field textarea,html.ios .field select{border-radius:12px}
+html.ios .cmwrite input{border-radius:10px;font-size:16px}
+html.ios .field{height:46px}
+html.ios .subs,html.ios .view,html.ios .sbd,html.ios .rscroll{-webkit-overflow-scrolling:touch}
+/* 键盘弹起时用 visualViewport 把底部弹层抬到键盘上方 */
+html.ios #modal.on .sheet{bottom:var(--kb,0px);
+ max-height:calc(86vh - var(--kb,0px))}
+/* 遮罩始终铺满，键盘上方不留缝 */
+html.ios .tabs{padding-bottom:max(var(--sab),env(safe-area-inset-bottom,0px))}
+html.ios .top{height:calc(var(--toph) + var(--sat));padding-top:calc(9px + var(--sat))}
+html.ios .subs{margin-top:calc(var(--toph) + var(--sat))}
+html.ios .fab{bottom:calc(var(--tabh) + var(--sab) + 18px)}
+html.ios .view{padding-bottom:calc(var(--tabh) + var(--sab) + 24px)}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
     <button class="logo" data-act="tab" data-p="home">NEBULA</button>
-    <button class="search" data-act="search"><i>🔍</i><span id="searchHint">搜索游戏 / 玩家</span></button>
+    <button class="search" data-act="search"><i>🔍</i><span id="searchHint">搜游戏 / 加好友</span></button>
     <button class="ai" data-act="yearly" title="我的年度游戏报告">✦</button>
     <button class="ava" data-act="me" id="topAva">🚀</button>
   </header>
@@ -739,22 +796,23 @@ html[data-noflexgap] .pfi>*:last-child,html[data-noflexgap] .btn>*:last-child{ma
    结构：数据层 → 通信层 → 渲染层 → 动作层
    原则：可见按钮都绑定动作；不展示无来源内容
    ============================================================ */
-const VER='10.23';
+const VER='10.27';
 const GAMES=[
  {"id":"000","name":"启示录","img":"./img/000.jpg","cat":"其他","desc":"［数据删除］","path":"./games/000.html","st":"live","tag":"世界终焉"},
  {"id":"001","name":"王者语音鉴赏","img":"./img/001.jpg","cat":"其他","desc":"精选语音片段与声线样本，支持反复试听，对比不同音色和表达方式的差别","path":"./games/001.html","st":"live","tag":"先戴上耳机"},
  {"id":"002","name":"知语","img":"./img/002.jpg","cat":"工具","desc":"和 AI 自由聊天，问答、吐槽、写点东西或单纯闲聊都接得住，不用想怎么提问","path":"./games/002.html","st":"live","tag":"有话就问"},
  {"id":"003","name":"设备信息","img":"./img/003.jpg","cat":"工具","desc":"机型、系统版本、屏幕、内存与运行状态一屏汇总，不用翻设置也能查到每一项参数","path":"./games/003.html","st":"live","tag":"一眼看懂你的设备"},
  {"id":"004","name":"天气","img":"./img/004.jpg","cat":"工具","desc":"实时显示当前温度、降水概率、风力与全天逐小时变化，顺带看未来几天趋势","path":"./games/004.html","st":"live","tag":"出门前先看天气"},
- {"id":"005","name":"五子棋","img":"./img/005.jpg","cat":"棋牌","desc":"经典黑白对弈，轮流落子先连成五子者胜，可悔棋复盘，也能跟 AI 或好友对局","path":"./games/005.html","st":"live","tag":"别让他连五子"},
+ {"id":"005","name":"墨玉棋·五子连珠","img":"./img/005.jpg","cat":"棋牌","desc":"经典黑白对弈，轮流落子先连成五子者胜，可悔棋复盘，也能跟 AI 或好友对局","path":"./games/005.html","st":"live","tag":"别让他连五子"},
  {"id":"006","name":"跳一跳","img":"./img/006.jpg","cat":"休闲","desc":"按住蓄力、松手起跳，落在方块中心还能连跳加分，一局完了总想再来一次","path":"./games/006.html","st":"live","tag":"稳住别抖"},
- {"id":"007","name":"围棋","img":"./img/007.jpg","cat":"棋牌","desc":"黑白落子围地争目，19 路棋盘上比谁的地盘更稳，也能换 9 路小局跟 AI 手谈一把","path":"./games/007.html","st":"live","tag":"先占住角"},
- {"id":"008","name":"扫雷","img":"./img/008.jpg","cat":"解谜","desc":"点开格子看数字推周围埋了几颗雷，标旗排雷、踩中即止，一局几分钟却总想再来一把","path":"./games/008.html","st":"live","tag":"看清再点"},
- {"id":"009","name":"消消乐","img":"./img/009.jpg","cat":"休闲","desc":"三个同色连一线就消，靠交换相邻图块凑出来，连锁引爆还能翻盘，步数用完前清完目标","path":"./games/009.html","st":"live","tag":"再挪一格"},
- {"id":"010","name":"连连看","img":"./img/010.jpg","cat":"休闲","desc":"相同的牌连上就消，线最多折两下，限时清盘，剩牌越少越考眼力和手速","path":"./games/010.html","st":"live","tag":"看准再连"},
- {"id":"011","name":"跳棋","img":"./img/011.jpg","cat":"棋牌","desc":"把自己的棋子跳到对面营里，六角星盘上借着连跳能一口气窜老远，两三个人同局也不乱","path":"./games/011.html","st":"live","tag":"先搭好路"},
- {"id":"012","name":"数独","img":"./img/012.jpg","cat":"休闲","desc":"九宫格填 1 到 9，每行每列每宫都不重样，从入门到骨灰级一档档推，卡住还有提示","path":"./games/012.html","st":"live","tag":"先填确定的"},
- {"id":"999","name":"王者荣耀","img":"./img/999.jpg","cat":"休闲","desc":"5v5 英雄对战就开团，选完英雄配好铭文，三路推塔、组队排位上分，随时能拉好友补位","path":"./games/999.html","st":"reserve","tag":"叫上队友开黑"}
+ {"id":"007","name":"云枰围棋","img":"./img/007.jpg","cat":"棋牌","desc":"黑白落子围地争目，19 路棋盘上比谁的地盘更稳，也能换 9 路小局跟 AI 手谈一把","path":"./games/007.html","st":"live","tag":"先占住角"},
+ {"id":"008","name":"雷域","img":"./img/008.jpg","cat":"解谜","desc":"点开格子看数字推周围埋了几颗雷，标旗排雷、踩中即止，一局几分钟却总想再来一把","path":"./games/008.html","st":"live","tag":"看清再点"},
+ {"id":"009","name":"星糖消消乐","img":"./img/009.jpg","cat":"休闲","desc":"三个同色连一线就消，靠交换相邻图块凑出来，连锁引爆还能翻盘，步数用完前清完目标","path":"./games/009.html","st":"live","tag":"再挪一格"},
+ {"id":"010","name":"星链连连看","img":"./img/010.jpg","cat":"休闲","desc":"相同的牌连上就消，线最多折两下，限时清盘，剩牌越少越考眼力和手速","path":"./games/010.html","st":"live","tag":"看准再连"},
+ {"id":"011","name":"星跃棋","img":"./img/011.jpg","cat":"棋牌","desc":"把自己的棋子跳到对面营里，六角星盘上借着连跳能一口气窜老远，两三个人同局也不乱","path":"./games/011.html","st":"live","tag":"先搭好路"},
+ {"id":"012","name":"数独对决","img":"./img/012.jpg","cat":"休闲","desc":"九宫格填 1 到 9，每行每列每宫都不重样，从入门到骨灰级一档档推，卡住还有提示","path":"./games/012.html","st":"live","tag":"先填确定的"},
+ {"id":"013","name":"星图拼合","img":"./img/013.jpg","cat":"策略","desc":"把打散的图块一块块拖回原位，按边缘形状和色块慢慢归位，片数从几十到上千随便挑，拼完还能存成整图","path":"./games/013.html","st":"live","tag":"先找边角"},
+ {"id":"999","name":"王者荣耀","img":"./img/999.jpg","cat":"动作","desc":"5v5 英雄对战就开团，选完英雄配好铭文，三路推塔、组队排位上分，随时能拉好友补位","path":"./games/999.html","st":"reserve","tag":"叫上队友开黑"}
  ];
 const CATS=['全部','休闲','棋牌','解谜','动作','策略','竞速','工具','其他'];
 function activeCats(){return ['全部',...CATS.slice(1).filter(c=>GAMES.some(g=>g.cat===c))]}
@@ -825,7 +883,7 @@ try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.accounts)DB=o}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('空间不足，部分记录可能未保存','err')}}
 function blank(){return{scores:[],stats:{},fav:[],recent:[],posts:[],notices:[],installed:[],reserved:[],liked:[],
  peerPosts:[],peerScores:{},tombstones:[],commentTombstones:[],peerCards:{},
- friends:[],incoming:[],outgoing:[],
+ friends:[],incoming:[],outgoing:[],socialQueue:[],chats:{},dmQueue:[],
  cardPref:{bio:'',showBio:true,showScore:true,showGames:true,showCat:true,showJoin:true},
  settings:{theme:'light',reduce:false,mqtt:true,autoSync:true,broker:0,bannerOff:false,msgOnlyUnread:false},
  sync:{rev:0,last:0,status:'未同步'}}}
@@ -837,8 +895,15 @@ function D(){if(!DB.session)return blank();
  for(const k in b.cardPref)if(!d.cardPref||d.cardPref[k]===undefined){d.cardPref=d.cardPref||{};d.cardPref[k]=b.cardPref[k]}
  return d}
 const ME=()=>DB.session?(DB.accounts[DB.session]||null):null;
+/* 通知偏好统一收口：所有写入消息中心的入口都经过这里，任何调用点都不会漏判。
+   偏好分组与「消息中心 / 通知偏好」一致：chat / score / friend(含私信赠礼) / system。 */
+function notifGroup(type){return type==='chat'?'chat':type==='score'?'score':
+ (type==='friend'||type==='gift'||type==='dm')?'friend':type==='system'?'system':''}
+function notifAllowed(type){const g=notifGroup(type);
+ return !g||!(D().settings.notifOff||{})[g]}
 /* 同一事件（如重复添加游戏）只保留一条消息：更新已有那条，不再追加 */
 function notice(type,title,text,target,dedupe,uid,cid){
+ if(!notifAllowed(type))return;
  const d=D();
  if(dedupe){
   const old=d.notices.find(n=>n.type===type&&n.title===title&&(target?n.target===target:!n.target));
@@ -881,6 +946,13 @@ function toast(msg,type){const box=$('#toast');if(!box)return;
  while(box.children.length>2)box.children[0].remove();
  t.dataset.timer=String(setTimeout(()=>{t.style.transition='opacity .25s';t.style.opacity='0';
   setTimeout(()=>t.remove(),260)},2200))}
+/* 老 WebView / 非安全上下文下的复制兜底 */
+function legacyCopy(text,done){try{
+ const t=document.createElement('textarea');t.value=text;
+ t.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+ document.body.appendChild(t);t.focus();t.select();t.setSelectionRange(0,text.length);
+ const ok=document.execCommand('copy');t.remove();ok?done():toast('复制失败，长按编号手动复制','err')
+}catch(e){toast('复制失败，长按编号手动复制','err')}}
 function modal(o){const r=$('#modal');
  r.innerHTML='<div class="mask" data-act="close"></div><div class="sheet"><div class="shd"><h3>'+esc(o.title||'')+'</h3>'+
   '<button class="x" data-act="close">✕</button></div><div class="sbd">'+(o.body||'')+'</div>'+
@@ -890,7 +962,7 @@ function closeModal(){const r=$('#modal');r.classList.remove('on');r.innerHTML='
 
 /* UI 状态（不持久化，刷新回到推荐） */
 const UI={view:'home',sub:{},cat:'全部',catRank:'全部',cmCat:'推荐',notifCat:'all',ptab:'detail',
- scoreTab:'total',scoreGame:'',
+ scoreTab:'total',scoreGame:'',chatUid:null,dmImg:'',dmImgW:0,dmImgH:0,
  pmedia:'trailer',gid:null,search:'',notifUnread:false,launchAt:0,launchId:null};
 function subKey(){if(UI.view==='message')return D().settings.msgOnlyUnread?'unread':'all';
  const s=SUBS[UI.view]||SUBS.home;return UI.sub[UI.view]||(UI.view==='community'?'recommend':s[0][1])}
@@ -935,10 +1007,29 @@ function friendState(uid){const d=D();
  if((d.incoming||[]).some(x=>x.uid===uid))return'incoming';
  if((d.outgoing||[]).some(x=>x.uid===uid))return'pending';
  return'none'}
+/* 定向社交报文：离线时排队，联网后补发，避免"对方同意了我这边却没变" */
+function socialPayload(to,kind){return{kind,to,uid:DB.session,card:myCard(),ts:Date.now()}}
 function netPublishSocial(to,kind){
- netPublish('nebula/v3/social/'+to,{kind,to,uid:DB.session,card:myCard(),ts:Date.now()})}
+ if(!to||to===DB.session)return false;
+ if(netPublish('nebula/v3/social/'+to,socialPayload(to,kind)))return true;
+ const d=D();d.socialQueue=d.socialQueue||[];
+ const i=d.socialQueue.findIndex(x=>x.to===to&&x.kind===kind);
+ if(i>=0)d.socialQueue[i].ts=Date.now();
+ else d.socialQueue.push({to,kind,ts:Date.now()});
+ if(d.socialQueue.length>120)d.socialQueue=d.socialQueue.slice(-120);
+ save();return false}
+function flushSocialQueue(){
+ if(NET.state!=='connected'||!DB.session)return;
+ const d=D(),q=(d.socialQueue||[]).slice();if(!q.length)return;
+ d.socialQueue=[];save();
+ for(const it of q){if(!netPublish('nebula/v3/social/'+it.to,socialPayload(it.to,it.kind)))
+  {d.socialQueue.push(it);save()}}}
 function replaySocial(){if(NET.state!=='connected')return;
- const d=D();for(const x of (d.outgoing||[]))netPublishSocial(x.uid,'request')}
+ flushSocialQueue();
+ const d=D();
+ for(const x of (d.outgoing||[]))netPublishSocial(x.uid,'request');
+ /* 已建立的好友关系周期性回执：对方漏收 accept 或曾离线，上线后也能对齐 */
+ for(const uid of (d.friends||[]))if(uid&&uid!==DB.session)netPublishSocial(uid,'sync')}
 function netApplySocial(o){
  if(!o||o.to!==DB.session||!o.uid||o.uid===DB.session)return;
  if(o.card){NET.cards[o.uid]={
@@ -948,25 +1039,112 @@ function netApplySocial(o){
   pref:o.card.pref&&typeof o.card.pref==='object'?o.card.pref:{}};persistPeerCards()}
  const d=D(),k=o.kind;
  if(k==='request'){
+  /* 已经是好友却仍收到对方的请求：说明它的 accept 丢了，幂等回一次 */
+  if(friendState(o.uid)==='friend'){netPublishSocial(o.uid,'accept');return}
   if(friendState(o.uid)!=='none')return;
   d.incoming.push({uid:o.uid,ts:o.ts||Date.now()});save();
-  if(!d.settings.notifOff?.friend)notice('friend','收到好友请求',
+  notice('friend','收到好友请求',
    peerName(o.uid)+' 想加你为好友','',false,o.uid)}
- else if(k==='accept'){
-  if(!d.friends.includes(o.uid))d.friends.push(o.uid);
+ else if(k==='accept'||k==='sync'){
+  const was=d.friends.includes(o.uid);
+  if(!was)d.friends.push(o.uid);
   d.outgoing=d.outgoing.filter(x=>x.uid!==o.uid);
   d.incoming=d.incoming.filter(x=>x.uid!==o.uid);save();
-  if(!d.settings.notifOff?.friend)notice('friend','好友已添加',
+  if(!was&&k==='accept')notice('friend','好友已添加',
    '你和 '+peerName(o.uid)+' 现在是好友了','',false,o.uid)}
  else if(k==='remove'){
   d.friends=d.friends.filter(x=>x!==o.uid);
   d.incoming=d.incoming.filter(x=>x.uid!==o.uid);
   d.outgoing=d.outgoing.filter(x=>x.uid!==o.uid);save()}
+ else if(k==='profile'){save()}   // 名片已由上方 o.card 更新，不改动好友关系
  else return;
  netRefreshViews();
  // 正好开着对方名片时，好友状态变化立刻体现在按钮上
  const nc=$('#modal .nc');
- if(nc&&nc.dataset.uid===o.uid&&$('#modal').classList.contains('on'))openUserCard(o.uid)}
+ if(nc&&nc.dataset.uid===o.uid&&$('#modal').classList.contains('on'))openUserCard(o.uid);
+ const fh=$('#modal .shd h3');
+ if(fh&&fh.innerText==='👥 好友与名片'&&$('#modal').classList.contains('on'))ACTIONS.friendList()}
+/* ---------------- 好友私信（文字 + 图片，定向同步、离线补发） ---------------- */
+function dmList(uid){const d=D();d.chats=d.chats||{};
+ if(!Array.isArray(d.chats[uid]))d.chats[uid]=[];
+ const ks=Object.keys(d.chats);
+ if(ks.length>30)for(const k of ks.slice(0,ks.length-30))delete d.chats[k];
+ return d.chats[uid]}
+function normDm(o){if(!o||!o.id||!o.from)return null;
+ const text=String(o.text||'').slice(0,300),
+  img=typeof o.img==='string'&&o.img.length<=120000?o.img:'';
+ if(!text&&!img)return null;
+ return{id:String(o.id).slice(0,60),from:String(o.from).slice(0,64),to:String(o.to||'').slice(0,64),
+  text,img,imgW:Number(o.imgW)||0,imgH:Number(o.imgH)||0,ts:Number(o.ts)||Date.now()}}
+function applyDm(o,silent){
+ const m=normDm(o);if(!m||m.to!==DB.session)return false;
+ /* 历史回播报文带 peer（回播方 uid），让接收端把整段会话放回正确的联系人下 */
+ const key=String(o&&o.peer?o.peer:m.from);
+ if(!key||key===DB.session)return false;
+ const arr=dmList(key);
+ if(arr.some(x=>x.id===m.id))return false;
+ arr.push(m);if(arr.length>100)arr.splice(0,arr.length-100);
+ arr.sort((a,b)=>a.ts-b.ts);save();
+ if(!silent&&m.from!==DB.session)
+  notice('dm',peerName(m.from)+' 发来私信',(m.text||'[图片]').slice(0,60),'',true,m.from);
+ if(UI.chatUid===key&&$('#dmList')){
+  $('#dmList').innerHTML=chatHTML(key);
+  const l=$('#dmList');if(l)l.scrollTop=l.scrollHeight}
+ netRefreshViews();markDirty();return true}
+function dmPayload(to,text,img,w,h){return{id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+ uid:DB.session,from:DB.session,to,text,img,imgW:w,imgH:h,ts:Date.now()}}
+function sendDm(to,text,img,w,h){
+ const m=dmPayload(to,text,img,w,h),arr=dmList(to);
+ arr.push(m);if(arr.length>100)arr.splice(0,arr.length-100);save();
+ if(!netPublish('nebula/v3/dm/'+to,m)){
+  const d=D();d.dmQueue=d.dmQueue||[];d.dmQueue.push(m);
+  if(d.dmQueue.length>40)d.dmQueue=d.dmQueue.slice(-40);save()}
+ markDirty();return m}
+function flushDmQueue(){
+ if(NET.state!=='connected'||!DB.session)return;
+ const d=D(),q=(d.dmQueue||[]).slice();if(!q.length)return;
+ d.dmQueue=[];save();
+ for(const m of q){if(!netPublish('nebula/v3/dm/'+m.to,m)){d.dmQueue.push(m);save()}}}
+/* 上线时向好友请求会话补发；对方只回播自己发给我的消息，不级联、不回发请求 */
+function dmSync(){if(NET.state!=='connected')return;
+ flushDmQueue();const d=D(),seen=new Set();
+ for(const uid of [...(d.friends||[]),...Object.keys(d.chats||{})]){
+  if(!uid||uid===DB.session||seen.has(uid))continue;seen.add(uid);
+  netPublish('nebula/v3/dm/sync',{uid:DB.session,to:uid,ts:Date.now()})}}
+function replayDmTo(uid){if(NET.state!=='connected')return;
+ /* 回播整段双向会话：to 改成请求者以通过定向校验，peer 标明会话归属 */
+ const list=dmList(uid).slice(-40);
+ let i=0;const t=setInterval(()=>{
+  if(i>=list.length||NET.state!=='connected'){clearInterval(t);return}
+  const m=list[i++];
+  netPublish('nebula/v3/dm/'+uid,{...m,to:uid,peer:DB.session,hist:true})},25)}
+function chatHTML(uid){const list=dmList(uid);
+ if(!list.length)return '<div class="hint" style="text-align:center;padding:20px 4px">还没有聊天记录，发条消息打个招呼吧。</div>';
+ return list.map(m=>{const me=m.from===DB.session,r=postImgRatio(m);
+  return '<div class="dm'+(me?' me':'')+'">'+
+   (m.text?'<div class="bb">'+esc(m.text)+'</div>':'')+
+   (m.img?'<img class="bimg" src="'+esc(m.img)+'" alt="图片"'+(r?' style="aspect-ratio:'+r+'"':'')+'>':'')+
+   '<small>'+rel(m.ts)+'</small></div>'}).join('')}
+function chatOpen(uid){
+ if(!uid||uid===DB.session)return;
+ UI.chatUid=uid;const d=D();
+ /* 打开会话即把这一方的会话通知标记已读 */
+ const hit=d.notices.filter(n=>n.type==='dm'&&n.uid===uid&&!n.read);
+ if(hit.length){hit.forEach(n=>n.read=true);save();refreshDots()}
+ UI.dmImg='';UI.dmImgW=UI.dmImgH=0;
+ modal({title:'✉️ '+peerName(uid),body:
+  '<div class="dmhead">'+peerAvatarHTML(uid)+'<div><b>'+esc(peerName(uid))+'</b>'+
+   '<small>'+(friendState(uid)==='friend'?'好友':'玩家')+' · 消息在上线后自动送达</small></div></div>'+
+  '<div class="dmlist" id="dmList">'+chatHTML(uid)+'</div>'+
+  '<div class="dmbar"><input id="dmText" maxlength="300" placeholder="发条消息…" autocomplete="off">'+
+   '<button class="btn sm" data-act="dmPic">🖼</button></div>'+
+  '<div class="picsel"><span id="dmPicBox" class="hint">可以带一张图片</span></div>'+
+  '<input type="file" id="dmPicFile" accept="image/*" style="display:none">',
+  footer:'<button class="btn" data-act="chatBack">返回</button>'+
+   '<button class="btn pri" data-act="chatSend">发送</button>',
+  mount:()=>{const l=$('#dmList');if(l)l.scrollTop=l.scrollHeight}})}
+function chatBack(){const uid=UI.chatUid;UI.chatUid=null;closeModal();if(uid)openUserCard(uid)}
+
 function loadPeerCache(){const d=D();
  NET.posts={};NET.scoreData={};NET.cards={};
  for(const uid in (d.peerCards||{})){const c=d.peerCards[uid];
@@ -1050,9 +1228,11 @@ function netParse(){const b=NET.buf;let i=0;
   const p=b.slice(i,j+len),type=p[0]>>4,flags=p[0]&15;let body=p.slice(j,j+len);i=j+len;
   if(type===3&&(flags&6))body=body.slice(2);
   if(type===2){if(body[1]===0){netState('connected');
-    netSend(pkt(8,2,[0,1,...['nebula/v3/forum','nebula/v3/forum/sync','nebula/v3/play/+','nebula/v3/presence/+','nebula/v3/like','nebula/v3/score/+','nebula/v3/rating','nebula/v3/social/+'].flatMap(t=>[...utf8(t),0])]));
+    netSend(pkt(8,2,[0,1,...['nebula/v3/forum','nebula/v3/forum/sync','nebula/v3/play/+','nebula/v3/presence/+','nebula/v3/like','nebula/v3/score/+','nebula/v3/rating','nebula/v3/social/+','nebula/v3/dm/+','nebula/v3/dm/sync'].flatMap(t=>[...utf8(t),0])]));
     netPublishPresence();netPublishPlay();
     setTimeout(replaySocial,420);
+    setTimeout(flushSocialQueue,900);
+    setTimeout(dmSync,1100);
     clearInterval(NET.presenceTimer);NET.presenceTimer=setInterval(()=>{
      netPublishPresence();netPublishPlay();replaySocial()},30000);
     clearInterval(NET.keepTimer);NET.keepTimer=setInterval(()=>publishRating(),20000);
@@ -1132,7 +1312,7 @@ function netApplyForum(o){
    p.comments.push(c);if(p.comments.length>40)p.comments=p.comments.slice(-40)};
   put(peer);put(local);if(local)save();if(peer)persistPeerPosts();
   // 帖主收到一条回复提醒；自己给自己留言不提醒
-  if(local&&o.uid!==DB.session&&!D().settings.notifOff?.chat){
+  if(local&&o.uid!==DB.session){
    const g=game(local.gameId);
    notice('chat',(o.name||'玩家')+' 留言了',
     (g?g.name+' · ':'')+local.title+'：'+(c.text||'发了张图片').slice(0,40),
@@ -1176,6 +1356,15 @@ function replayForum(withRequest){
   kind:withRequest?'request':'tombstones',tombstones:(d.tombstones||[]).slice(-200),
   commentTombstones:(d.commentTombstones||[]).slice(-200)});
 }
+/* 上线者发来的成绩与旧缓存合并：新成绩覆盖同 id，旧记录不丢，榜单逐步追平最新 */
+function mergeScoreBroadcast(uid,list){
+ const cur=(NET.scoreData[uid]&&NET.scoreData[uid].scores)||[],m={};
+ for(const x of cur)if(x&&x.id)m[x.id]=x;
+ for(const x of list){if(!x||!game(x.gameId))continue;
+  const n=normPeerScore(x,uid);if(!n.id)continue;
+  const old=m[n.id];m[n.id]=old?{...old,score:Math.max(old.score,n.score),ts:Math.max(old.ts,n.ts)}:n}
+ NET.scoreData[uid]={uid,ts:Date.now(),scores:Object.values(m).slice(-SCORE_MAX)};
+ persistPeerScores()}
 function normPeerScore(x,uid){return{id:String(x.id||'').slice(0,60),
  gameId:String(x.gameId||''),score:Math.max(0,Math.round(Number(x.score)||0)),
  ts:Number(x.ts)||0,uid}}
@@ -1185,6 +1374,10 @@ function netOnMessage(body){if(body.length<2)return;
  let o;try{o=JSON.parse(new TextDecoder().decode(body.slice(2+tl)))}catch(e){return}
  if(!o)return;
  if(topic.startsWith('nebula/v3/social/')){netApplySocial(o);return}
+ if(topic==='nebula/v3/dm/sync'){
+  if(o.to!==DB.session||!o.uid||o.uid===DB.session)return;
+  replayDmTo(o.uid);return}
+ if(topic.startsWith('nebula/v3/dm/')){if(o.to!==DB.session)return;applyDm(o,o.hist===true);return}
  if(topic==='nebula/v3/forum/sync'){
   if(o.uid===DB.session)return;
   if(Array.isArray(o.tombstones))applyTombstones(o.tombstones);
@@ -1197,10 +1390,7 @@ function netOnMessage(body){if(body.length<2)return;
  if(topic==='nebula/v3/rating'){adoptRating(o);scheduleRating();return}
  if(topic.startsWith('nebula/v3/score/')){
   NET.play[o.uid]={uid:o.uid,ts:Date.now(),stats:o.stats||{}};
-  if(Array.isArray(o.scores)){
-   NET.scoreData[o.uid]={uid:o.uid,ts:Date.now(),
-    scores:o.scores.slice(-SCORE_MAX).filter(x=>x&&!!game(x.gameId)).map(x=>normPeerScore(x,o.uid))};
-   persistPeerScores()}
+  if(Array.isArray(o.scores))mergeScoreBroadcast(o.uid,o.scores);
   scheduleRating();return}
  if(topic.startsWith('nebula/v3/play/')){
   NET.play[o.uid]={uid:o.uid,ts:Date.now(),stats:o.stats||{}};
@@ -1257,19 +1447,34 @@ function computeRows(){
  }).sort((a,b)=>b.rating-a.rating||b.opens-a.opens||b.players-a.players||
   GAMES.findIndex(g=>g.id===a.gid)-GAMES.findIndex(g=>g.id===b.gid))}
 /* 成绩榜：同样以在线玩家集合为口径，由协调者随评分快照一起广播 */
+/* 成绩取「在线广播 + 本机持久化缓存」的并集：玩家离线后不再从榜单消失。
+   缓存不再按在线心跳过期，只在新快照 / 新广播到达时更新为最新成绩。 */
 function scoresOf(uid){
  if(uid===DB.session)return (D().scores||[]).slice(-SCORE_MAX).map(x=>({
   id:x.id,gameId:x.gameId,score:Math.max(0,Math.round(Number(x.score)||0)),ts:x.ts||0,
   uid,name:(ME()||{}).nick||'玩家'}));
- const q=NET.scoreData[uid];if(!q||Date.now()-(q.ts||0)>PEER_TTL)return[];
- const name=(NET.peers[uid]||{}).name||'玩家';
- return (q.scores||[]).slice(-SCORE_MAX).map(x=>({id:x.id,gameId:x.gameId,
-  score:Math.max(0,Math.round(Number(x.score)||0)),ts:x.ts||0,uid,name}))}
+ const q=NET.scoreData[uid],c=(D().peerScores||{})[uid],
+  name=peerName(uid),out={};
+ const put=x=>{if(!x||!x.gameId||!game(x.gameId))return;
+  const id=String(x.id||x.ts+'_'+x.gameId);
+  out[id]={id,gameId:x.gameId,score:Math.max(0,Math.round(Number(x.score)||0)),
+   ts:Number(x.ts)||0,uid,name}};
+ if(q&&Array.isArray(q.scores))q.scores.forEach(put);
+ if(c&&Array.isArray(c.scores))c.scores.forEach(put);
+ return Object.values(out).slice(-SCORE_MAX)}
+/* 榜单玩家集合：在线玩家 + 曾收到过成绩广播或缓存过成绩的玩家。
+   协调者据此算出唯一权威快照，在线设备看到的排名完全一致。 */
+function scorePeerSet(){
+ const d=D(),set=new Set(livePeers());
+ for(const uid in NET.scoreData)set.add(uid);
+ for(const uid in (d.peerScores||{}))set.add(uid);
+ const r=NET.rating;if(r&&Array.isArray(r.players))r.players.forEach(p=>{if(p&&p.uid)set.add(p.uid)});
+ return [...set].filter(uid=>uid&&uid!=='undefined').sort()}
 /* 综合分：每款游戏用「个人最高分 ÷ 全服该款最高分 × 100」折算后累加。
    不被高量级游戏主导，也不靠多刷局数堆分；单款最多 100 分，总上限随收录款数变化。 */
 function computeScoreData(){
  const best={},max={},meta={},plays={};
- for(const uid of livePeers()){
+ for(const uid of scorePeerSet()){
   best[uid]={};plays[uid]=0;
   meta[uid]={uid,name:peerName(uid),avatar:'',avatarImg:'',ts:{}};
   const c=peerCard(uid);if(c){meta[uid].avatar=c.avatar||'';meta[uid].avatarImg=c.avatarImg||''}
@@ -1343,6 +1548,24 @@ function adoptRating(o){
     avatarImg:typeof x.avatarImg==='string'?x.avatarImg.slice(0,CARD_IMG_MAX):'',
     total:Math.max(0,Math.round(Number(x.total)||0)),games:Number(x.games)||0,
     plays:Number(x.plays)||0,best,ts}}):null};
+ /* 把权威快照里的每款最好成绩落盘为缓存：对方离线后仍留在榜，
+   换谁当协调者都能算出同一套；它重新上线时会用最新成绩覆盖。 */
+ if(Array.isArray(o.players)){
+  const d=D();d.peerScores=d.peerScores||{};
+  for(const x of o.players){
+   if(!x||!x.uid||x.uid===DB.session||!x.best)continue;
+   const uid=String(x.uid),arr=[];
+   for(const gid in x.best){if(!game(gid)||!x.best[gid])continue;
+    arr.push({id:'snap_'+uid+'_'+gid,gameId:gid,
+     score:Math.max(0,Math.round(Number(x.best[gid])||0)),ts:Number((x.ts||{})[gid])||0})}
+   if(!arr.length)continue;
+   d.peerScores[uid]={uid,ts:o.ts||Date.now(),scores:arr.slice(-SCORE_MAX)};
+   NET.scoreData[uid]={uid,ts:o.ts||Date.now(),scores:arr.slice(-SCORE_MAX)};
+   if(!NET.cards[uid])NET.cards[uid]={uid,name:String(x.name||'玩家').slice(0,24),
+    avatar:String(x.avatar||'🚀').slice(0,4),
+    avatarImg:typeof x.avatarImg==='string'?x.avatarImg.slice(0,CARD_IMG_MAX):'',
+    created:Date.now(),bio:'',pref:{}}}
+  save();persistPeerCards()}
  netRefreshViews()}
 
 function netPublishPlay(){const d=D(),now=Date.now();
@@ -1353,6 +1576,18 @@ function netPublishPlay(){const d=D(),now=Date.now();
  scheduleRating()}
 
 /* ---------------- 云端同步 ---------------- */
+/* 注销账号时一并删除云端存档；暂时离线就排队，联网后自动补发 */
+async function cloudWipe(uid){
+ try{const r=await cloudReq('delete',{post:{uid,confirm:'delete'}});
+  if(r.ok)return true}catch(e){}
+ DB.wipeQueue=DB.wipeQueue||[];DB.wipeQueue.push({uid,ts:Date.now()});save();return false}
+async function flushWipeQueue(){
+ if(!DB.wipeQueue||!DB.wipeQueue.length)return;
+ const left=[];
+ for(const it of DB.wipeQueue){
+  try{const r=await cloudReq('delete',{post:{uid:it.uid,confirm:'delete'}});
+   if(!r.ok)left.push(it)}catch(e){left.push(it)}}
+ DB.wipeQueue=left;save()}
 const CLOUD={busy:false};
 function cloudURL(){return CLOUD_DEFAULT}
 async function cloudReq(action,opt){
@@ -1371,6 +1606,7 @@ async function cloudSync(manual){
  if(!DB.session)return;if(CLOUD.busy)return;CLOUD.busy=true;
  const d=D();
  try{
+  await flushWipeQueue();
   const st=await cloudReq('status');
   if(!st.ok)throw new Error(st.j.error||'状态读取失败');
   const remote=Number(st.j.revision||0);
@@ -1379,7 +1615,9 @@ async function cloudSync(manual){
    if(pl.ok&&pl.j.payload&&typeof pl.j.payload==='object'){
     mergeRemote(pl.j.payload);d.sync.rev=Number(pl.j.revision||remote)}
   }
-  const cur=D(),body={payload:cur,revision:Math.max(cur.sync.rev,remote+1),
+  const cur=D(),payload={...cur};
+  delete payload.chats;delete payload.dmQueue;delete payload.socialQueue;
+  const body={payload,revision:Math.max(cur.sync.rev,remote+1),
    baseRevision:remote,clientTs:Date.now(),deviceId:DB.session,deviceName:ME().nick};
   let push=await cloudReq('push',{post:body});
   // 云端确实领先时按最新基线对齐后重试，最多两次
@@ -1430,11 +1668,12 @@ function mergeRemote(p){
  if(Array.isArray(p.tombstones)){d.tombstones=[...new Set([...(d.tombstones||[]),...p.tombstones])].slice(-200);
   const dead=new Set(d.tombstones);for(const id of dead)delete NET.posts[id]}
  if(Array.isArray(p.notices)){const ids=new Set(d.notices.map(x=>x.id));
-  p.notices.forEach(x=>{if(x&&x.id&&!ids.has(x.id)){d.notices.push(x);ids.add(x.id)}})}
+  p.notices.forEach(x=>{if(x&&x.id&&!ids.has(x.id)&&notifAllowed(x.type)){
+   d.notices.push(x);ids.add(x.id)}})}
  for(const k in b.settings)if(p.settings&&p.settings[k]!==undefined&&d.settings[k]===b.settings[k])d.settings[k]=p.settings[k];
  d.scores.sort((x,y)=>(x.ts||0)-(y.ts||0));save()
 }
-/* 官方安装包检查：读真实 version.json，不伪造包体 */
+/* 版本检查：读真实 version.json，只提示不安装 */
 async function checkUpdate(manual){
  try{
   const r=await fetch('./cloud/version.json?_='+Date.now(),{cache:'no-store'});
@@ -1450,7 +1689,7 @@ async function checkUpdate(manual){
     '<div class="hint" style="margin-bottom:8px">本次亮点</div><div class="ptags">'+
     v.highlights.map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>':'')+
    '<div class="hint" style="margin-top:12px">'+(has?
-    '新版本上线后可在这里安装，账号、成绩与设置都会完整保留。':
+    '检测到新版本，更新后账号、成绩与设置都会完整保留。':
     '无需任何操作，继续玩就好。')+'</div>',
    footer:'<button class="btn pri" data-act="close">知道了</button>'});
  }catch(e){if(manual)toast('版本信息暂时读不到，不影响使用','err')}
@@ -1532,7 +1771,7 @@ function render(){const app=$('.app');
  $('#fab').style.display=UI.view==='community'?'grid':'none';
  const f={home:renderHome,rank:renderRank,community:renderCommunity,message:renderMessage,mine:renderMine}[UI.view];
  if(f)f();
- $('#searchHint').textContent=UI.search?'已筛选：'+UI.search:'搜索游戏 / 玩家';
+ $('#searchHint').textContent=UI.search?'已筛选：'+UI.search:'搜游戏 / 加好友';
  const a=ME();$('#topAva').innerHTML=DB.session?avatarHTML(DB.session):'🚀';
  document.querySelector('meta[name=theme-color]').content=D().settings.theme==='dark'?'#0e1218':'#f5f6f8';
 }
@@ -1605,9 +1844,10 @@ function calendarCard(g,rows){
    (r&&!rs?' · '+ratingText(r)+' 分':'')+'</div>'+
   actionBtn(g,'cbtn')+'</div></div>';
 }
-function renderToday(d,rows,list){
- /* 「近 7 天上新」按清单倒序轮播：后收录的游戏先露面，换一批继续往前翻 */
- const n=6,src=list.length?list.slice().reverse():GAMES.slice().reverse();
+function renderToday(d,rows){
+ /* 「近 7 天上新」按清单倒序轮播：后收录的游戏先露面，换一批继续往前翻。
+    只看全量清单，不受首页分类筛选 / 搜索影响，避免切过分类后今日游戏只剩一两张。 */
+ const n=6,src=GAMES.slice().reverse();
  const offset=(UI.pickPage||0)*n;
  const picks=Array.from({length:Math.min(n,src.length)},(_,k)=>src[(offset+k)%src.length]);
  let h='<div class="tintro"><b>近 7 天你可能感兴趣新游</b><span class="sep">|</span>'+
@@ -1660,7 +1900,7 @@ function renderHome(){
   }).join('')+'</div>':
    '<div class="card"><div class="empty"><div class="ea">🔍</div><b>没有匹配的游戏</b>换个关键词或分类试试。</div></div>';
  }else if(key==='pick'){
-  h+=renderToday(d,rows,list);
+  h+=renderToday(d,rows);
  }else{
   const cards=byRating(list,rows);
   h+='<div class="sec" style="margin-top:2px"><h2>为你推荐</h2>'+
@@ -1803,7 +2043,7 @@ function renderCommunity(){
  paintView($('#v-community'),h,key)}
 
 /* ---------- 消息 ---------- */
-const MCATS=[['💬','回复与@','chat'],['★','成绩与战绩','score'],['👥','好友','social'],['✉️','系统通知','all']];
+const MCATS=[['💬','回复与@','chat'],['★','成绩与战绩','score'],['👥','好友与私信','social'],['✉️','系统通知','all']];
 function renderMessage(){
  const d=D(),key=subKey();
  let h='<div class="vhead"><h1>消息</h1><button class="vi" data-act="readAll">✨</button>'+
@@ -1812,12 +2052,12 @@ function renderMessage(){
   '<button class="bx" data-act="bannerOff">✕</button></div>';
  h+='<div class="mcats">'+MCATS.map(x=>{
   const n=d.notices.filter(v=>!v.read&&validNotice(v)&&(x[2]==='all'||v.type===x[2]||
-   (x[2]==='social'&&['friend','gift'].includes(v.type)))).length;
+   (x[2]==='social'&&['friend','gift','dm'].includes(v.type)))).length;
   return '<button data-act="msgCat" data-p="'+x[2]+'"><span class="cw"><span class="ci">'+x[0]+'</span>'+
    (n?'<i class="cn">'+Math.min(n,99)+'</i>':'')+'</span><small>'+x[1]+'</small></button>'}).join('')+'</div>';
  let list=d.notices.filter(n=>validNotice(n)&&(key==='unread'?!n.read:true));
  if(UI.notifCat!=='all')list=list.filter(n=>n.type===UI.notifCat||
-  (UI.notifCat==='social'&&['friend','gift'].includes(n.type)));
+  (UI.notifCat==='social'&&['friend','gift','dm'].includes(n.type)));
  h+='<div class="sec"><h2>最近消息</h2><span class="more">'+list.length+' 条'+
   (UI.notifCat!=='all'?' · 已筛选':'')+'</span>'+
   '<button class="msgsw '+(key==='unread'?'on':'')+'" data-act="msgToggle">'+
@@ -1825,8 +2065,8 @@ function renderMessage(){
  h+=list.length?list.map(n=>{
   const g=n.target&&game(n.target);
   return '<div class="mrow" data-act="notice" data-id="'+esc(n.id)+'">'+
-   (g?imgTag(g,'mi',g.name):'<div class="mi">'+(n.type==='chat'?'💬':n.type==='score'?'★':'✉️')+'</div>')+
-   '<div class="mb"><b>'+esc(n.title)+'<i>'+({chat:'论坛',score:'战绩',system:'系统',friend:'好友',gift:'赠礼'}[n.type]||'消息')+'</i></b>'+
+   (g?imgTag(g,'mi',g.name):'<div class="mi">'+(n.type==='chat'?'💬':n.type==='score'?'★':n.type==='dm'?'✉️':'✉️')+'</div>')+
+   '<div class="mb"><b>'+esc(n.title)+'<i>'+({chat:'论坛',score:'战绩',system:'系统',friend:'好友',gift:'赠礼',dm:'私信'}[n.type]||'消息')+'</i></b>'+
    '<p>'+esc(n.text||'')+'</p></div><div class="mr">'+rel(n.ts)+'<em>⋮</em>'+(n.read?'':'<i></i>')+'</div></div>'
  }).join(''):
   '<div class="card"><div class="empty"><div class="ea">✉️</div><b>'+(key==='unread'?'没有未读消息':'还没有消息')+'</b>和其他玩家互动后，消息会自动出现在这里。</div></div>';
@@ -2083,13 +2323,16 @@ function openUserCard(uid){
  if(!uid)return;
  const st=friendState(uid),f=[];
  if(st==='self')f.push('<button class="btn" data-act="cardEdit">✏️ 编辑名片</button>');
- else if(st==='friend')f.push('<button class="btn" data-act="friendRemove" data-p="'+esc(uid)+'">移除好友</button>');
+ else if(st==='friend')f.push('<button class="btn pri" data-act="chatOpen" data-p="'+esc(uid)+'">✉️ 发消息</button>',
+  '<button class="btn" data-act="friendRemove" data-p="'+esc(uid)+'">移除好友</button>');
  else if(st==='incoming')f.push('<button class="btn pri" data-act="friendAccept" data-p="'+esc(uid)+'">接受请求</button>',
   '<button class="btn" data-act="friendIgnore" data-p="'+esc(uid)+'">忽略</button>');
  else if(st==='pending')f.push('<button class="btn" disabled>请求已发出</button>');
  else f.push('<button class="btn pri" data-act="friendAdd" data-p="'+esc(uid)+'">＋ 加好友</button>');
  f.push('<button class="btn pri" data-act="close">关闭</button>');
  modal({title:'👤 玩家名片',body:nameCardHTML(uid),footer:f.join('')})}
+function lastChatHint(uid){const a=dmList(uid),m=a[a.length-1];
+ return m?(m.text||'[图片]').slice(0,24):'点开查看名片'}
 function friendListHTML(){
  const d=D(),out=[];
  out.push('<div class="sec" style="margin-top:2px"><h2>好友</h2><span class="more">'+
@@ -2097,8 +2340,8 @@ function friendListHTML(){
  out.push(d.friends.length?'<div class="card" style="overflow:hidden">'+d.friends.map(uid=>
   '<div class="mrow" data-act="userCard" data-p="'+esc(uid)+'"><div class="mi">'+
   peerAvatarHTML(uid)+'</div><div class="mb"><b>'+esc(peerName(uid))+
-  '<i>好友</i></b><p>'+esc(friendState(uid)==='friend'?'点开查看名片':'')+'</p></div>'+
-  '<div class="mr">›</div></div>').join('')+'</div>':
+  '<i>好友</i></b><p>'+esc(lastChatHint(uid))+'</p></div>'+
+  '<button class="btn sm pri" data-act="chatOpen" data-p="'+esc(uid)+'">✉️ 私信</button></div>').join('')+'</div>':
   '<div class="card"><div class="empty"><div class="ea">👥</div><b>还没有好友</b>'+
   '在成绩榜或社区点开别人的名片，就能发好友请求。</div></div>');
  out.push('<div class="sec"><h2>收到的请求</h2><span class="more">'+d.incoming.length+' 条</span></div>');
@@ -2113,6 +2356,67 @@ function friendListHTML(){
   d.outgoing.map(x=>esc(peerName(x.uid))).join('、')+' · 等待对方同意</div>');
  return out.join('')}
 
+/* ---------------- 统一搜索：游戏 / 玩家 ---------------- */
+/* 玩家候选来自在线玩家、缓存名片、好友关系、社区动态与成绩快照，不依赖服务器目录 */
+function knownPlayers(){
+ const d=D(),m={},put=(uid,name,img,from)=>{
+  if(!uid||uid===DB.session)return;
+  if(!m[uid])m[uid]={uid,name:name||'',avatarImg:img||'',from:from||''};
+  else{
+   if(name&&(!m[uid].name||name!=='玩家'))m[uid].name=name;
+   if(img&&!m[uid].avatarImg)m[uid].avatarImg=img}
+ };
+ for(const uid in NET.peers)put(uid,(NET.peers[uid]||{}).name,'','在线玩家');
+ for(const uid in NET.cards){const c=NET.cards[uid]||{};put(uid,c.name,c.avatarImg,'玩家名片')}
+ for(const uid in (d.peerCards||{})){const c=d.peerCards[uid]||{};put(uid,c.name,c.avatarImg,'玩家名片')}
+ for(const uid of [...(d.friends||[]),...(d.incoming||[]).map(x=>x.uid),
+   ...(d.outgoing||[]).map(x=>x.uid)])put(uid,'','','好友');
+ for(const p of allPosts()){
+  put(postUid(p),p.name,p.avatarImg,'社区动态');
+  for(const c of (p.comments||[]))put(c.uid,c.name,c.avatarImg,'社区留言')}
+ const rt=NET.rating;
+ if(rt&&Array.isArray(rt.players))for(const x of rt.players)
+  put(x.uid,x.name,x.avatarImg,'成绩榜');
+ return Object.values(m);
+}
+function searchHTML(q){
+ const k=(q||'').trim().toLowerCase();
+ if(!k)return '<div class="hint" style="padding:6px 2px">输入游戏名、分类、玩家昵称或星轨编号；搜到玩家可直接加好友。</div>';
+ const gs=GAMES.filter(g=>(g.name+g.cat+g.desc+(g.tag||'')).toLowerCase().includes(k)).slice(0,8);
+ const ps=knownPlayers().filter(p=>(p.name+' '+p.uid+' '+p.from).toLowerCase().includes(k))
+  .sort((a,b)=>(b.from==='在线玩家')-(a.from==='在线玩家')||
+   String(a.name).localeCompare(String(b.name))).slice(0,10);
+ let h='';
+ if(gs.length)h+='<div class="sec" style="margin:2px 2px 8px"><h2>游戏</h2><span class="more">'+
+  gs.length+' 款</span></div><div class="card" style="overflow:hidden">'+gs.map(g=>
+  '<div class="mrow" data-act="searchGame" data-p="'+esc(g.id)+'">'+
+   '<div class="mi">'+imgTag(g,'',g.name)+'</div>'+
+   '<div class="mb"><b>'+esc(g.name)+'<i>'+esc(g.cat)+'</i></b><p>'+esc(g.tag||'')+'</p></div>'+
+   '<div class="mr">›</div></div>').join('')+'</div>';
+ if(ps.length)h+='<div class="sec"><h2>玩家</h2><span class="more">'+ps.length+
+  ' 位 · 点名字看名片</span></div><div class="card" style="overflow:hidden">'+ps.map(p=>{
+  const fs=friendState(p.uid);
+  const act=fs==='none'?'friendAdd':'userCard';
+  const lab=fs==='none'?'＋ 加好友':fs==='friend'?'✓ 好友':fs==='pending'?'已申请':'待处理';
+  return '<div class="mrow"><div class="mi" data-act="userCard" data-p="'+esc(p.uid)+'">'+
+   (p.avatarImg?'<img src="'+esc(p.avatarImg)+'" alt="头像">':'👤')+'</div>'+
+   '<div class="mb" data-act="userCard" data-p="'+esc(p.uid)+'"><b>'+
+   esc(p.name||'玩家')+'<i>'+(p.from==='在线玩家'?'在线':p.from)+'</i></b>'+
+   '<p>'+esc(p.uid.slice(0,16))+'</p></div>'+
+   '<button class="sadd'+(fs==='none'?'':' on')+'" data-act="'+act+'" data-p="'+esc(p.uid)+'">'+
+   lab+'</button></div>'}).join('')+'</div>';
+ /* 精确星轨编号：即使对方不在线、也没缓存名片，也能定向发好友请求 */
+ const q0=(q||'').trim(),exact=/^[a-z0-9]{4,24}$/i.test(q0)&&!ps.some(p=>p.uid===q0);
+ if(exact)h+='<div class="sec"><h2>按编号查找</h2></div><div class="card" style="padding:13px">'+
+  '<div class="hint">没有匹配的昵称。若这是对方给你的星轨编号，可以直接发出好友请求，对方上线后会收到。</div>'+
+  '<button class="btn pri" style="margin-top:10px" data-act="friendAdd" data-p="'+esc(q0)+
+  '">＋ 向 '+esc(q0)+' 发好友请求</button></div>';
+ if(!gs.length&&!ps.length&&!exact)
+  h+='<div class="card"><div class="empty"><div class="ea">🔍</div><b>没找到相关内容</b>换个游戏名或昵称；输入对方的星轨编号可直接发好友请求。</div></div>';
+ return h;
+}
+function searchRender(){const box=$('#searchRes');if(!box)return;
+ box.innerHTML=searchHTML(String($('#searchBox')?.value||''))}
 /* ==================== 动作层 ====================
    每个 data-act 都在此登记；未登记的动作会在自检里被扫出来 */
 const ACTIONS={
@@ -2309,7 +2613,7 @@ const ACTIONS={
   if(UI.gid&&$('#page').classList.contains('on'))pageRefresh();else render()},
  msgCat(el){UI.notifCat=el.dataset.p;
   if(el.dataset.p==='all'){UI.view='message';render();ACTIONS.notif();return}
-  modal({title:'✉️ '+({chat:'回复与@',score:'成绩与战绩',social:'好友与赠礼'}[el.dataset.p]||'消息'),
+  modal({title:'✉️ '+({chat:'回复与@',score:'成绩与战绩',social:'好友与私信'}[el.dataset.p]||'消息'),
    body:notifList(el.dataset.p),footer:(el.dataset.p==='social'?
     '<button class="btn" data-act="friendList">👥 好友与请求</button>':'')+
     '<button class="btn pri" data-act="close">关闭</button>'})},
@@ -2318,7 +2622,7 @@ const ACTIONS={
    footer:(D().notices.filter(validNotice).length?'<button class="btn" data-act="readAll">全部已读</button>':'')+
     '<button class="btn pri" data-act="close">关闭</button>'})},
  notifPref(){const d=D(),pf=d.settings.notifOff||{};
-  const types=[['chat','回复与@'],['score','成绩与战绩'],['friend','好友与赠礼'],['system','系统通知']];
+  const types=[['chat','回复与@'],['score','成绩与战绩'],['friend','好友与私信'],['system','系统通知']];
   modal({title:'🔔 通知偏好',body:'<div class="card" style="overflow:hidden">'+types.map(x=>
    setRow('•',x[1],'关闭后该类事件不再写入消息','np:'+x[0],!pf[x[0]])).join('')+'</div>'+
    '<div class="hint" style="margin-top:10px">成绩、游玩与动态不受影响。</div>',
@@ -2327,6 +2631,7 @@ const ACTIONS={
   closeModal();toast('已全部标为已读','ok');if(UI.view==='message')render()},
  notice(el){const d=D(),n=d.notices.find(x=>x.id===el.dataset.id);if(!n)return;
   n.read=true;save();refreshDots();
+  if(n.type==='dm'&&n.uid&&n.uid!==DB.session){closeModal();chatOpen(n.uid);return}
   if(n.uid&&n.uid!==DB.session){closeModal();openUserCard(n.uid);return}
   if(n.target&&game(n.target)){closeModal();openPage(n.target);return}
   modal({title:'✉️ 消息',body:'<div class="card" style="padding:14px"><b style="font-size:14px">'+esc(n.title)+'</b>'+
@@ -2354,9 +2659,34 @@ const ACTIONS={
     '<div><b>'+esc(x[0])+'</b><small>'+x[1]+'</small></div>').join('')+'</div>'+
    '<div class="hint" style="margin-top:12px">资料、成绩与设置只属于你；联网时会自动保留。</div>'+
    '<input type="file" id="avatarFile" accept="image/*" style="display:none">',
-   footer:'<button class="btn" data-act="uploadAvatar">本地上传</button>'+
+   footer:'<button class="btn" data-act="copyUid">复制编号</button>'+
+    '<button class="btn" data-act="uploadAvatar">本地上传</button>'+
+    '<button class="btn" data-act="nickEdit">改昵称</button>'+
     '<button class="btn" data-act="cardEdit">名片</button>'+
     '<button class="btn pri" data-act="close">完成</button>'})},
+ copyUid(){const uid=DB.session||'';if(!uid)return;
+  const done=()=>toast('星轨编号已复制，发给好友就能加你','ok');
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+   navigator.clipboard.writeText(uid).then(done).catch(()=>legacyCopy(uid,done));
+  else legacyCopy(uid,done)},
+ nickEdit(){const a=ME();if(!a)return;
+  modal({title:'✏️ 修改昵称',body:'<div class="field"><span>昵称</span>'+
+   '<input id="nickBox" maxlength="16" placeholder="展示给其他玩家" value="'+esc(a.nick||'')+'"></div>'+
+   '<div class="hint">2~16 个字，好友与在线玩家会看到新昵称；已发布的动态保留当时的名字。</div>',
+   footer:'<button class="btn" data-act="close">取消</button>'+
+    '<button class="btn pri" data-act="nickSave">保存</button>',
+   mount:()=>setTimeout(()=>$('#nickBox')?.focus(),100)})},
+ nickSave(){const a=ME(),v=String($('#nickBox')?.value||'').replace(/\s+/g,' ').trim();
+  if(!a){closeModal();return}
+  if(v.length<2||v.length>16){toast('昵称请填 2~16 个字','err');return}
+  if(v===a.nick){closeModal();return}
+  a.nick=v;save();
+  /* 在线玩家与好友立刻看到新名字：presence 带新名片，social 定向刷新旧缓存 */
+  netPublishPresence();
+  const d=D(),to=new Set([...(d.friends||[]),...(d.incoming||[]).map(x=>x.uid),
+   ...(d.outgoing||[]).map(x=>x.uid)]);
+  for(const uid of to)if(uid&&uid!==DB.session)netPublishSocial(uid,'profile');
+  closeModal();render();markDirty();toast('昵称已更新','ok')},
  uploadAvatar(){const f=$('#avatarFile');if(f){f.value='';f.click()}else toast('请先打开个人主页','err')},
  update(){checkUpdate(true)},
  cloud(){const d=D(),ok=/已同步/.test(d.sync.status);
@@ -2373,15 +2703,42 @@ const ACTIONS={
    '<div class="setrow" data-act="switchAccount" data-p="'+esc(a.uid)+'"><span class="si">'+esc(a.avatar||'🚀')+'</span>'+
    '<div class="st"><b>'+esc(a.nick)+(a.uid===DB.session?' （当前）':'')+'</b><small>'+esc(a.username)+'</small></div><span class="more">›</span></div>').join('')+
    '</div><div class="hint" style="margin-top:10px">每个账号的成绩、收藏与动态各自独立。</div>',
-   footer:'<button class="btn" data-act="register">新建账号</button><button class="btn pri" data-act="close">完成</button>'})},
+   footer:'<button class="btn" data-act="register">新建账号</button>'+
+    '<button class="btn" data-act="nickEdit">改昵称</button>'+
+    '<button class="btn danger" data-act="accountDelete">注销账号</button>'+
+    '<button class="btn pri" data-act="close">完成</button>'})},
+ accountDelete(){const a=ME();if(!a)return;
+  modal({title:'注销账号',body:'<div class="card" style="padding:14px">'+
+   '<b style="font-size:14px">'+esc(a.nick)+'</b>'+
+   '<div class="hint" style="margin-top:6px">星轨编号 '+esc(a.uid)+'</div>'+
+   '<div class="hint" style="margin-top:10px">将删除该账号及其成绩、收藏、动态与设置，并同步删除云端备份与历史版本，无法恢复。暂时没联网时，云端部分会在联网后自动移除。</div></div>',
+   footer:'<button class="btn" data-act="close">再想想</button>'+
+    '<button class="btn danger pri" data-act="accountDeleteYes">确认注销</button>'})},
+ async accountDeleteYes(){const uid=DB.session,a=ME();if(!uid||!a)return;
+  const wiped=await cloudWipe(uid);
+  delete DB.accounts[uid];delete DB.store[uid];DB.session=null;save();
+  /* 从干净的连接状态退出，避免旧账号的在线名片与缓存残留 */
+  if(NET.ws)try{NET.ws.onclose=null;NET.ws.close()}catch(e){}
+  NET.ws=null;NET.posts={};NET.cards={};NET.peers={};NET.play={};NET.scoreData={};
+  NET.rating=null;netState('offline');
+  closeModal();applyTheme();UI.sub={};UI.view='home';UI.search='';render();
+  const rest=Object.keys(DB.accounts);
+  if(rest.length){DB.session=rest[0];save();applyTheme();netConnect();render();markDirty();
+   toast(wiped?'账号已注销，云端备份已移除':'账号已注销，云端备份将在联网后移除','ok')}
+  else{showAuth(true);toast(wiped?'账号已注销，云端备份已移除':'账号已注销，云端备份将在联网后移除','ok')}},
+
  switchAccount(el){if(el.dataset.p===DB.session){closeModal();return}
   DB.session=el.dataset.p;save();closeModal();applyTheme();netConnect();render();markDirty();
   toast('已切换账号','ok')},
  register(){showAuth(true)},
- search(){modal({title:'🔍 搜索',body:'<div class="field"><span>🔍</span><input id="searchBox" placeholder="游戏名 / 分类 / 介绍" value="'+esc(UI.search)+'"></div>'+
-  '<div class="hint">输入后点「筛选」，会即时作用于「找游戏」。</div>',
-  footer:'<button class="btn" data-act="searchClear">清空</button><button class="btn pri" data-act="searchGo">筛选</button>',
-  mount:()=>setTimeout(()=>$('#searchBox')?.focus(),100)})},
+ search(){modal({title:'🔍 搜游戏 / 加好友',body:'<div class="field"><span>🔍</span><input id="searchBox" '+
+  'placeholder="游戏 / 玩家昵称 / 星轨编号" value="'+esc(UI.search)+'" autocomplete="off"></div>'+
+  '<div id="searchRes"></div>',
+  footer:'<button class="btn" data-act="searchClear">清空</button>'+
+   '<button class="btn" data-act="searchGo">筛选游戏</button>'+
+   '<button class="btn pri" data-act="close">完成</button>',
+  mount:()=>{searchRender();setTimeout(()=>$('#searchBox')?.focus(),100)}})},
+ searchGame(el){closeModal();openPage(el.dataset.p)},
  searchGo(){UI.search=String($('#searchBox')?.value||'').trim();closeModal();
   UI.view='home';UI.sub.home='recommend';render()},
  searchClear(){UI.search='';closeModal();UI.view='home';render()},
@@ -2397,17 +2754,32 @@ const ACTIONS={
  userCard(el){openUserCard(el.dataset.p||el.dataset.id)},
  friendAdd(el){const uid=el.dataset.p;if(!uid||friendState(uid)!=='none')return;
   const d=D();d.outgoing.push({uid,ts:Date.now()});save();netPublishSocial(uid,'request');
-  toast('好友请求已发出','ok');openUserCard(uid);markDirty()},
+  toast('好友请求已发出','ok');markDirty();
+  if($('#searchBox'))searchRender();else openUserCard(uid)},
  friendAccept(el){const uid=el.dataset.p;if(!uid)return;
   const d=D();d.incoming=d.incoming.filter(x=>x.uid!==uid);
   if(!d.friends.includes(uid))d.friends.push(uid);save();netPublishSocial(uid,'accept');
-  if(!d.settings.notifOff?.friend)notice('friend','好友已添加','你和 '+peerName(uid)+' 现在是好友了','',false,uid);
-  toast('已添加好友','ok');openUserCard(uid);markDirty()},
+  notice('friend','好友已添加','你和 '+peerName(uid)+' 现在是好友了','',false,uid);
+  toast('已添加好友','ok');openUserCard(uid);markDirty();
+  /* 同意后主动回执一次，确保请求方立刻看到"已是好友" */
+  setTimeout(()=>netPublishSocial(uid,'accept'),180)},
  friendIgnore(el){const uid=el.dataset.p;if(!uid)return;
   const d=D();d.incoming=d.incoming.filter(x=>x.uid!==uid);save();closeModal();toast('已忽略请求')},
  friendRemove(el){const uid=el.dataset.p;if(!uid)return;
   const d=D();d.friends=d.friends.filter(x=>x!==uid);save();netPublishSocial(uid,'remove');
   toast('已移除好友');openUserCard(uid);markDirty()},
+ /* 好友私信 */
+ chatOpen(el){chatOpen(el.dataset.p)},
+ chatBack(){chatBack()},
+ chatSend(){if(!UI.chatUid)return;
+  const t=$('#dmText'),text=String(t?.value||'').trim().slice(0,300),
+   img=UI.dmImg||'',w=UI.dmImgW||0,h=UI.dmImgH||0;
+  if(!text&&!img){toast('写句话或选张图再发','err');return}
+  sendDm(UI.chatUid,text,img,w,h);
+  UI.dmImg='';UI.dmImgW=UI.dmImgH=0;
+  chatOpen(UI.chatUid);
+  if(NET.state!=='connected')toast('已保存，联网后自动送达','ok')},
+ dmPic(){const f=$('#dmPicFile');if(f){f.value='';f.click()}else toast('请先打开聊天窗口','err')},
  friendList(){modal({title:'👥 好友与名片',body:friendListHTML(),
   footer:'<button class="btn" data-act="cardEdit">✏️ 我的名片</button>'+
    '<button class="btn pri" data-act="close">完成</button>'})},
@@ -2429,9 +2801,9 @@ const ACTIONS={
   d.cardPref[k]=!d.cardPref[k];save();netPublishPresence();ACTIONS.cardEdit()}
 };
 function notifList(cat){const d=D(),list=d.notices.filter(n=>validNotice(n)&&(cat==='all'||n.type===cat||
- (cat==='social'&&['friend','gift'].includes(n.type))));
+ (cat==='social'&&['friend','gift','dm'].includes(n.type))));
  return list.length?list.map(n=>'<div class="mrow" data-act="notice" data-id="'+esc(n.id)+'">'+
-  '<div class="mi">'+(n.type==='chat'?'💬':n.type==='score'?'★':n.type==='friend'?'👥':'✉️')+'</div>'+
+  '<div class="mi">'+(n.type==='chat'?'💬':n.type==='score'?'★':n.type==='friend'?'👥':n.type==='dm'?'✉️':'✉️')+'</div>'+
   '<div class="mb"><b>'+esc(n.title)+'</b><p>'+esc(n.text||'')+'</p></div>'+
   '<div class="mr">'+rel(n.ts)+(n.read?'':'<i></i>')+'</div></div>').join(''):
   '<div class="card"><div class="empty"><div class="ea">✉️</div><b>这一类还没有消息</b>事件发生后会自动出现在这里。</div></div>'}
@@ -2449,9 +2821,8 @@ function launchGame(id){
  const q='?nebula_token='+encodeURIComponent(BRIDGE.token)+
   '&nebula_uid='+encodeURIComponent(DB.session||'')+
   '&nebula_game='+encodeURIComponent(id)+
-  '&nebula_name='+encodeURIComponent(ME()?.nick||'')+
-  '&nebula_theme='+encodeURIComponent(d.settings.theme)+
-  (d.settings.theme==='light'?'&nebula_light=1':'');
+  '&nebula_name='+encodeURIComponent(ME()?.nick||'');
+ /* 平台深浅色只作用于平台自身，不再下发给游戏：画面风格完全由游戏自己决定 */
  let opened=false;
  try{const w=window.open(g.path+q,'_blank');opened=!!w}catch(e){}
  if(!opened){try{const a=document.createElement('a');a.href=g.path+q;a.target='_blank';a.rel='noopener';a.click();opened=true}catch(e){}}
@@ -2498,7 +2869,7 @@ function recordScore(id,sc,meta){
   gameId:id,score:sc,ts:Date.now(),meta});
  if(d.scores.length>400)d.scores=d.scores.slice(-400);
  s.plays=(s.plays||0)+1;s.best=Math.max(s.best||0,sc);
- if(!d.settings.notifOff?.score)notice('score','新成绩已记录',gName(id)+' · '+fmt(sc)+' 分',id);
+ notice('score','新成绩已记录',gName(id)+' · '+fmt(sc)+' 分',id);
  save();netPublishPlay();markDirty();
  if(UI.view==='rank'||UI.view==='mine'||UI.view==='home')render();
  else if(UI.gid===id)pageRefresh();
@@ -2542,6 +2913,7 @@ function doAuth(){
   DB.session=found.uid;save();closeModal();applyTheme();netConnect();render();markDirty();
   toast('欢迎回来，'+found.nick,'ok');
  }
+ if(DB.wipeQueue&&DB.wipeQueue.length)setTimeout(async()=>{await flushWipeQueue();cloudSync(false)},1200)
 }
 function applyTheme(){const d=D(),h=document.documentElement;
  h.dataset.theme=d.settings.theme==='dark'?'dark':'light';
@@ -2555,6 +2927,7 @@ document.addEventListener('click',e=>{
  if(fn){if(el.disabled)return;e.stopPropagation();try{fn(el,e)}catch(err){console.error('act',el.dataset.act,err);toast('这个操作暂时没成功，请再试一次','err')}}
  else console.warn('未登记动作',el.dataset.act);
 });
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='searchBox')searchRender()});
 document.addEventListener('change',e=>{
  if(e.target&&e.target.id==='avatarFile'){
   const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -2570,6 +2943,14 @@ document.addEventListener('change',e=>{
     ACTIONS.profile();render();toast('头像已更新','ok')};
    im.onerror=()=>toast('图片读取失败','err');im.src=rd.result};
   rd.onerror=()=>toast('图片读取失败','err');rd.readAsDataURL(f);
+ }
+ if(e.target&&e.target.id==='dmPicFile'){
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  shrinkImage(f,420,(url,w,h)=>{
+   UI.dmImg=url;UI.dmImgW=w;UI.dmImgH=h;
+   const box=$('#dmPicBox');if(box){box.innerHTML='<img src="'+esc(url)+'" alt="预览"><span class="hint">点「发送」一起发出去</span>';
+    const wrap=box.parentNode;if(wrap)wrap.classList.add('hasimg')}
+   toast('图片已选好','ok')});
  }
  if(e.target&&(e.target.id==='cmPicFile'||e.target.id==='replyPicFile')){
   const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -2593,11 +2974,22 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.id==='auPwd')doAuth();
  if(e.key==='Enter'&&e.target.id==='searchBox')ACTIONS.searchGo();
  if(e.key==='Enter'&&e.target.id==='cmReply')ACTIONS.sendComment();
+ if(e.key==='Enter'&&e.target.id==='dmText')ACTIONS.chatSend();
 });
 /* ---------------- 启动 ---------------- */
 window.IMGFAIL=IMGFAIL;
 purgeStale();
 applyTheme();
+/* iOS 平台标记：iPhone / iPadOS 桌面 UA / WKWebView */
+(function(){const ua=navigator.userAgent||'',pf=navigator.platform||'';
+ const ios=/iP(hone|ad|od)/.test(pf)||/iP(hone|ad|od)/.test(ua)||
+  (/Mac/.test(pf)&&navigator.maxTouchPoints>1);
+ if(ios)document.documentElement.classList.add('ios');
+ if(window.visualViewport){const vv=window.visualViewport,
+  fit=()=>{const kb=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));
+   document.documentElement.style.setProperty('--kb',kb+'px')};
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit()}
+})();
 if(DB.session&&DB.accounts[DB.session]){render();netConnect();setTimeout(()=>cloudSync(false),1800)}
 else{render();setTimeout(showAuth,320)}
 
