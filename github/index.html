@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#f5f6f8">
+<title>NEBULA · 找游戏</title>
+<style>
+/* ==================== 设计令牌 ==================== */
+:root{
+ --bg:#f4f6f8; --surface:#ffffff; --surface-2:#eef1f4; --surface-3:#e6eaee;
+ --text:#182230; --text-2:#5b6878; --text-3:#98a3b0;
+ --line:rgba(24,34,48,.075); --line-2:rgba(24,34,48,.13);
+ --brand:#00c2b2; --brand-2:#00a99b; --brand-soft:rgba(0,194,178,.11);
+ --blue:#2f7cf6; --gold:#ff9f2e; --red:#ff5f6d;
+ --shadow:0 3px 16px rgba(30,48,70,.055); --shadow-lg:0 12px 36px rgba(30,48,70,.13);
+ --r:16px; --r-s:11px; --sp:14px;
+ --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+ --tabh:58px;
+}
+html[data-theme="dark"]{
+ --bg:#0e1218; --surface:#171d26; --surface-2:#1e2530; --surface-3:#262f3c;
+ --text:#eef3f8; --text-2:#9babbd; --text-3:#69798c;
+ --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.14);
+ --brand:#22d3c0; --brand-2:#12b6a5; --brand-soft:rgba(34,211,192,.13);
+ --shadow:0 3px 16px rgba(0,0,0,.24); --shadow-lg:0 12px 36px rgba(0,0,0,.45);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+ -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;outline:none}
+button{cursor:pointer;touch-action:manipulation}
+button:active{opacity:.72}
+img{display:block;max-width:100%}
+::-webkit-scrollbar{display:none}
+*{scrollbar-width:none}
+.app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;--toph:55px}
+
+/* ==================== 顶栏 ==================== */
+.top{position:absolute;top:0;left:0;right:0;height:var(--toph);box-sizing:border-box;
+ display:flex;align-items:center;gap:10px;padding:9px var(--sp);
+ background:var(--surface);border-bottom:1px solid var(--line);z-index:12;
+ transition:transform .22s ease,opacity .22s ease}
+.app.no-top .top{display:none}
+.app.collapsed .top{transform:translateY(-100%);opacity:0;pointer-events:none}
+.top .logo{font-size:17px;font-weight:900;letter-spacing:.5px;color:var(--brand);flex:none}
+.top .search{flex:1;min-width:0;height:36px;border-radius:12px;background:var(--surface-2);
+ display:flex;align-items:center;gap:7px;padding:0 11px;color:var(--text-3);font-size:12.5px}
+.top .search i{font-style:normal;font-size:14px}
+.top .ava{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;
+ font-size:17px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.top .ava img{width:100%;height:100%;object-fit:cover}
+/* 二级分类条 */
+.subs{display:flex;align-items:center;gap:20px;padding:0 var(--sp);height:44px;flex:none;
+ margin-top:var(--toph);transition:margin-top .22s ease;
+ background:var(--surface);border-bottom:1px solid var(--line);overflow-x:auto;overflow-y:hidden}
+.app.no-top .subs,.app.collapsed .subs{margin-top:0}
+.app:not(.collapsed) .subs .hsearch{display:none}
+.subs button{position:relative;flex:none;font-size:14.5px;font-weight:600;color:var(--text-2);height:100%}
+.subs button.on{color:var(--text);font-weight:800}
+.subs button.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:5px;
+ width:20px;height:3px;border-radius:3px;background:var(--brand)}
+.subs .gear{margin-left:auto;flex:none;width:30px;height:30px;display:grid;place-items:center;
+ color:var(--text);font-size:16px;position:sticky;right:0;background:var(--surface);padding-left:8px}
+
+/* ==================== 视图容器 ==================== */
+.views{flex:1;overflow:hidden;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+ overscroll-behavior:contain;padding:var(--sp) var(--sp) calc(var(--tabh) + var(--sab) + 24px);display:none}
+.view.on{display:block;animation:vin .22s ease both}
+@keyframes vin{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:none}}
+html[data-reduce="1"] .view.on{animation:none}
+
+/* ==================== 底栏 ==================== */
+.tabs{display:flex;flex:none;height:calc(var(--tabh) + var(--sab));padding-bottom:var(--sab);
+ background:var(--surface);border-top:1px solid var(--line);z-index:12}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+ font-size:10px;font-weight:700;color:var(--text-3);position:relative;min-width:0}
+.tabs button .ti{font-size:20px;line-height:1.15;filter:grayscale(1);opacity:.55}
+.tabs button.on{color:var(--brand)}
+.tabs button.on .ti{filter:none;opacity:1}
+.tabs button.on::before{content:"";position:absolute;top:0;width:20px;height:2px;border-radius:2px;background:var(--brand)}
+.tabs .tb-dot{position:absolute;top:5px;left:calc(50% + 7px);width:7px;height:7px;border-radius:50%;background:var(--red);display:none}
+.tabs .tb-dot.show{display:block}
+
+/* ==================== 通用组件 ==================== */
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--line)}
+.sec{display:flex;align-items:center;gap:6px;margin:18px 2px 10px}
+.sec h2{margin:0;font-size:15px;font-weight:800}
+.sec .more{margin-left:auto;font-size:11px;color:var(--text-3);font-weight:600}
+.hint{font-size:11px;color:var(--text-3);line-height:1.6}
+.rscroll{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:3px;margin-bottom:12px}
+.chip{flex:none;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;
+ color:var(--text-2);background:var(--surface-2);white-space:nowrap}
+.chip.on{color:#fff;background:var(--brand)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 16px;
+ border-radius:12px;font-size:12.5px;font-weight:700;background:var(--surface-2);color:var(--text)}
+.btn.pri{background:linear-gradient(100deg,var(--brand),var(--brand-2));color:#fff}
+.btn.sm{padding:6px 12px;font-size:11.5px;border-radius:10px}
+.btn:disabled{opacity:.42}
+.empty{padding:44px 18px;text-align:center;color:var(--text-3);font-size:12px;line-height:1.8}
+.empty .ea{font-size:38px;margin-bottom:8px;opacity:.6}
+.empty b{display:block;color:var(--text);font-size:13px;margin-bottom:4px}
+
+/* ==================== 推荐大卡 ==================== */
+/* 游戏网格 */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.gcard{border-radius:var(--r);overflow:hidden;background:var(--surface);box-shadow:var(--shadow);
+ border:1px solid var(--line);min-width:0}
+.gcard .gc{position:relative;width:100%;aspect-ratio:1/1;background:var(--surface-2);overflow:hidden}
+.gcard .gc img{width:100%;height:100%;object-fit:cover}
+.gcard .gc .ph{width:100%;height:100%;display:grid;place-items:center;font-size:36px;
+ background:linear-gradient(140deg,var(--brand-soft),var(--surface-3))}
+.gcard .gb{padding:9px 10px 11px}
+.gcard .gb b{display:block;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard .gb small{display:block;font-size:10px;color:var(--text-3);margin-top:3px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard .gl{display:flex;align-items:center;gap:5px;margin-top:7px}
+.gcard .gl .rate{font-size:11px;font-weight:800;color:var(--brand)}
+.gcard .gl .go{margin-left:auto;padding:5px 11px;border-radius:9px;font-size:11px;font-weight:800;
+ color:var(--brand);background:var(--brand-soft)}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:340px){.grid{gap:8px}}
+
+/* ==================== 排行榜 ==================== */
+.note{font-size:11px;color:var(--text-3);margin:0 2px 12px}
+.rk{display:flex;align-items:center;gap:11px;padding:12px;margin-bottom:10px;border-radius:var(--r);
+ background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--line)}
+.rk .no{width:24px;flex:none;text-align:center;font-size:20px;font-weight:900;color:var(--text-3);
+ font-variant-numeric:tabular-nums}
+.rk.podium .no{color:var(--text);font-size:22px}
+.rk .icw{width:62px;flex:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+.rk .ico{width:60px;height:60px;border-radius:14px;object-fit:cover;background:var(--surface-2);
+ display:grid;place-items:center;font-size:26px;overflow:hidden}
+.rk .rec{font-size:9px;color:var(--brand);font-weight:700;white-space:nowrap}
+.rk .inf{flex:1;min-width:0}
+.rk .inf b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .inf .sc{font-size:12px;font-weight:800;color:var(--brand);margin-top:3px}
+.rk .inf .sc em{font-style:normal;color:var(--text-2);font-weight:600;margin-left:5px}
+.rk .inf .sub{font-size:10.5px;color:var(--text-3);margin-top:4px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .go{flex:none;min-width:62px;height:33px;padding:0 13px;border-radius:11px;font-size:12.5px;
+ font-weight:800;color:var(--brand);background:var(--brand-soft)}
+@media(max-width:340px){.rk .icw{width:54px}.rk .ico{width:52px;height:52px}.rk .no{width:20px;font-size:17px}}
+
+/* ==================== 社区 ==================== */
+.cmhead{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.cmhead b{font-size:15px}
+.cmhead .st{margin-left:auto;font-size:10px;color:var(--text-3);display:flex;align-items:center;gap:5px}
+.cmhead .st i{width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.cmhead .st.off i{background:var(--gold)}
+.cols{display:flex;gap:10px;align-items:flex-start}
+.col{flex:1;min-width:0}
+.cc{display:block;width:100%;margin-bottom:10px;border-radius:var(--r);
+ overflow:hidden;background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--line)}
+.cc .cv{width:100%;background:var(--surface-2);overflow:hidden}
+.cc.h1 .cv{aspect-ratio:1/1}.cc.h2 .cv{aspect-ratio:4/5}.cc.h3 .cv{aspect-ratio:1.3/1}
+.cc .cv img{width:100%;height:100%;object-fit:cover}
+.cc .cv .ph{width:100%;height:100%;min-height:120px;display:grid;place-items:center;font-size:38px;
+ background:linear-gradient(140deg,var(--brand-soft),var(--surface-3))}
+.cc .ct{padding:9px 10px 11px}
+.cc .ct b{display:block;font-size:12.5px;line-height:1.45;font-weight:700;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cc .ct p{margin:5px 0 0;font-size:10.5px;color:var(--text-2);line-height:1.5;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cc .meta{display:flex;align-items:center;gap:5px;margin-top:9px;font-size:10px;color:var(--text-3)}
+.cc .meta .ca{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+ background:var(--surface-2);font-size:10px;flex:none}
+.cc .meta span:last-child{margin-left:auto;white-space:nowrap}
+.fab{position:fixed;right:18px;bottom:calc(var(--tabh) + var(--sab) + 18px);z-index:20;
+ width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:25px;color:#fff;
+ background:linear-gradient(135deg,var(--brand),var(--brand-2));box-shadow:0 8px 24px rgba(0,170,155,.35)}
+
+/* ==================== 消息 ==================== */
+.mbanner{display:flex;align-items:center;gap:10px;padding:11px 13px;margin-bottom:14px;
+ border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--line)}
+.mbanner .bi{font-size:21px;color:var(--brand);flex:none}
+.mbanner span{flex:1;font-size:12px;font-weight:600;min-width:0}
+.mbanner a{color:var(--brand);font-weight:800}
+.mbanner .bx{width:24px;height:24px;display:grid;place-items:center;color:var(--text-3);flex:none;font-size:13px}
+.mcats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:15px 4px 18px;
+ border-radius:var(--r) var(--r) 0 0;background:var(--surface);border:1px solid var(--line);border-bottom:0;margin-bottom:-1px}
+.mcats button{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.mcats .cw{position:relative}
+.mcats .ci{width:52px;height:52px;border-radius:19px;display:grid;place-items:center;font-size:22px;
+ color:#fff;background:linear-gradient(140deg,#26236b,#4b2ba8);border:3px solid rgba(0,194,178,.65)}
+.mcats .cn{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:9px;
+ background:var(--red);color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.mcats small{font-size:10.5px;font-weight:700;color:var(--text-2);white-space:nowrap}
+.mrow{display:flex;align-items:center;gap:11px;padding:13px;margin-bottom:1px;background:var(--surface);
+ border-bottom:1px solid var(--line)}
+.mrow:first-child{border-radius:var(--r) var(--r) 0 0}
+.mrow:last-child{border-radius:0 0 var(--r) var(--r);border-bottom:0}
+.mrow .mi{width:44px;height:44px;border-radius:13px;object-fit:cover;flex:none;background:var(--surface-2);
+ display:grid;place-items:center;font-size:20px}
+.mrow .mb{flex:1;min-width:0}
+.mrow .mb b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mb b i{font-style:normal;font-size:9px;font-weight:600;color:var(--text-3);
+ border:1px solid var(--line-2);border-radius:4px;padding:1px 4px;margin-left:4px}
+.mrow .mb p{margin:3px 0 0;font-size:11px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mr{text-align:right;flex:none;font-size:10px;color:var(--text-3)}
+.mrow .mr i{display:block;width:7px;height:7px;border-radius:50%;background:var(--red);margin:7px 0 0 auto}
+
+/* ==================== 我的游戏 ==================== */
+.mine-top{display:flex;align-items:center;gap:11px;padding:14px;border-radius:var(--r);
+ background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--line)}
+.mine-top .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:24px;
+ background:var(--surface-2);flex:none}
+.mine-top .tx{flex:1;min-width:0}
+.mine-top .tx b{display:block;font-size:15px;font-weight:800}
+.mine-top .tx small{display:block;font-size:10.5px;color:var(--text-3);margin-top:3px}
+.mine-top .go{padding:6px 11px;border-radius:10px;font-size:11px;font-weight:700;
+ color:var(--text-2);border:1px solid var(--line-2)}
+.mstats{display:flex;padding:15px 8px;margin-top:12px;border-radius:var(--r);
+ background:var(--surface);box-shadow:var(--shadow);border:1px solid var(--line)}
+.mstats div{flex:1;min-width:0;text-align:center}
+.mstats b{display:block;font-size:18px;font-weight:900;font-variant-numeric:tabular-nums}
+.mstats small{display:block;font-size:9.5px;color:var(--text-3);margin-top:4px}
+.mgrow{padding:12px;margin-bottom:10px;border-radius:var(--r);background:var(--surface);
+ box-shadow:var(--shadow);border:1px solid var(--line)}
+.mgrow .mt{display:flex;align-items:center;gap:10px}
+.mgrow .mi{width:50px;height:50px;border-radius:13px;object-fit:cover;flex:none;
+ background:var(--surface-2);display:grid;place-items:center;font-size:24px}
+.mgrow .mt .t{flex:1;min-width:0}
+.mgrow .mt .t b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgrow .mt .t small{display:block;font-size:10.5px;color:var(--text-3);margin-top:4px}
+.mgrow .mt .t small em{font-style:normal;color:var(--brand)}
+.mgrow .mb{display:flex;gap:7px;align-items:center;margin-top:11px}
+.mgrow .mb button{padding:7px 12px;border-radius:10px;font-size:11.5px;font-weight:700;
+ color:var(--text-2);border:1px solid var(--line-2);white-space:nowrap}
+.mgrow .mb .open{margin-left:auto;padding:8px 20px;border-radius:11px;font-size:13px;font-weight:800;
+ color:#fff;background:linear-gradient(100deg,var(--brand),var(--brand-2));border:0}
+.mgrow .mb .open:disabled{opacity:.42}
+.setrow{display:flex;align-items:center;gap:10px;padding:13px 14px;background:var(--surface);
+ border-bottom:1px solid var(--line)}
+.setrow:first-child{border-radius:var(--r) var(--r) 0 0}
+.setrow:last-child{border-radius:0 0 var(--r) var(--r);border-bottom:0}
+.setrow .si{font-size:18px;flex:none}
+.setrow .st{flex:1;min-width:0}
+.setrow .st b{display:block;font-size:13px;font-weight:700}
+.setrow .st small{display:block;font-size:10.5px;color:var(--text-3);margin-top:2px}
+.sw{width:42px;height:24px;border-radius:14px;background:var(--surface-3);flex:none;position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+ background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.16);transition:.2s}
+.sw.on{background:var(--brand)}
+.sw.on::after{transform:translateX(18px)}
+
+/* ==================== 详情页 ==================== */
+.page{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
+.page.on{display:flex;animation:pin .26s cubic-bezier(.2,.9,.3,1) both}
+@keyframes pin{from{opacity:.6;transform:translateY(20px)}to{opacity:1;transform:none}}
+html[data-reduce="1"] .page.on{animation:none}
+.phd{display:flex;align-items:center;gap:6px;padding:calc(9px + var(--sat)) 12px 9px;flex:none;
+ background:var(--surface);border-bottom:1px solid var(--line)}
+.pback{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:19px;flex:none}
+.ptabs{display:flex;align-items:center;gap:20px;overflow-x:auto;flex:1;min-width:0}
+.ptabs button{position:relative;flex:none;font-size:14.5px;font-weight:600;color:var(--text-2);padding:6px 1px}
+.ptabs button.on{color:var(--text);font-weight:800}
+.ptabs button.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);
+ bottom:-9px;width:20px;height:3px;border-radius:3px;background:var(--brand)}
+.pmore{width:32px;height:32px;display:grid;place-items:center;font-size:17px;color:var(--text-2);flex:none}
+.pbd{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pmedia{position:relative;width:100%;aspect-ratio:16/9;background:var(--surface-2);overflow:hidden}
+.mtabs{display:flex;justify-content:center;gap:8px;padding:10px;background:var(--surface);border-bottom:1px solid var(--line)}
+.mtabs button{padding:5px 13px;border-radius:9px;font-size:11.5px;font-weight:700;color:var(--text-2);background:var(--surface-2)}
+.mtabs button.on{color:#fff;background:var(--brand)}
+.psec{padding:14px}
+.ptitle{display:flex;align-items:center;gap:12px}
+.ptitle .pi{width:62px;height:62px;border-radius:16px;object-fit:cover;flex:none;
+ background:var(--surface-2);display:grid;place-items:center;font-size:28px}
+.ptitle .pt{flex:1;min-width:0}
+.ptitle .pt b{display:block;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptitle .pt small{display:block;font-size:10.5px;color:var(--brand);margin-top:4px;font-weight:700}
+.ptitle .pr{text-align:right;flex:none}
+.ptitle .pr b{font-size:24px;font-weight:900;color:var(--brand);line-height:1}
+.ptitle .pr small{display:block;font-size:9px;color:var(--text-3);margin-top:3px}
+.pattrs{display:flex;margin-top:16px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pattrs>div{flex:1;min-width:0;text-align:center;border-right:1px solid var(--line)}
+.pattrs>div:last-child{border-right:0}
+.pattrs b{display:block;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pattrs small{display:block;font-size:9.5px;color:var(--text-3);margin-top:4px}
+.ptags{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.ptags button{padding:5px 12px;border-radius:9px;font-size:11px;font-weight:600;
+ border:1px solid var(--line-2);color:var(--text-2)}
+.pdesc{font-size:12.5px;line-height:1.8;color:var(--text-2)}
+.pft{display:flex;align-items:center;gap:9px;padding:10px 13px calc(10px + var(--sab));flex:none;
+ background:var(--surface);border-top:1px solid var(--line)}
+.pfi{width:42px;flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;
+ font-size:9px;color:var(--text-2);font-weight:600}
+.pfi i{font-style:normal;font-size:19px;line-height:1.2}
+.pfb{flex:1;height:42px;border-radius:13px;font-size:13px;font-weight:800;
+ color:var(--brand);background:var(--brand-soft)}
+.pfb.pri{flex:1.25;color:#fff;background:linear-gradient(100deg,var(--brand),var(--brand-2))}
+
+/* ==================== 弹层 ==================== */
+#modal{position:fixed;inset:0;z-index:60;display:none;overflow:hidden}
+#modal.on{display:block}
+.mask{position:absolute;inset:0;background:rgba(8,14,24,.55);backdrop-filter:blur(3px)}
+.sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100vw - 28px));
+ max-height:min(78vh,700px);display:flex;flex-direction:column;background:var(--surface);
+ border-radius:20px;box-shadow:var(--shadow-lg);overflow:hidden;animation:pop .22s cubic-bezier(.2,1.1,.4,1) both}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-47%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@media(max-width:600px){
+ .sheet{top:auto;bottom:0;left:0;transform:none;width:100%;max-height:86vh;border-radius:20px 20px 0 0;
+  animation:sheet .24s cubic-bezier(.2,1,.4,1) both}
+ @keyframes sheet{from{transform:translateY(30px);opacity:.7}to{transform:none;opacity:1}}
+}
+html[data-reduce="1"] .sheet{animation:none}
+.shd{display:flex;align-items:center;gap:8px;padding:15px 16px;border-bottom:1px solid var(--line);flex:none}
+.shd h3{margin:0;font-size:15px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shd .x{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+ background:var(--surface-2);color:var(--text-2);font-size:14px;flex:none}
+.sbd{padding:16px;overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+.sft{padding:12px 16px calc(12px + var(--sab));display:flex;gap:8px;border-top:1px solid var(--line);flex:none}
+.sft .btn{flex:1}
+.field{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:12px;
+ background:var(--surface-2);border:1px solid var(--line);margin-bottom:10px}
+.field span{font-size:12px;color:var(--text-3);flex:none}
+.field input,.field textarea,.field select{flex:1;min-width:0;font-size:12.5px;background:none}
+.field.textarea{height:auto;padding:10px 12px;align-items:flex-start}
+.field.textarea textarea{min-height:76px;resize:vertical;line-height:1.6}
+#toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--sab) + 26px);transform:translateX(-50%);
+ z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.tst{padding:9px 16px;border-radius:12px;background:rgba(20,28,40,.92);color:#fff;font-size:12px;
+ font-weight:600;box-shadow:var(--shadow-lg);animation:tin .2s ease both;max-width:80vw;text-align:center}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 图片兜底 */
+img[data-fallback]{background:var(--surface-2)}
+
+/* ==================== 10.1 · 按参考图细化 ==================== */
+/* 顶栏：活动徽章 / 搜索 / AI 圆钮 */
+.top .logo{width:76px;height:34px;border-radius:12px;display:grid;place-items:center;
+ font-size:11px;font-weight:900;letter-spacing:0;color:#fff;
+ background:linear-gradient(110deg,#37b8ff,#7c5cff);box-shadow:0 3px 10px rgba(80,120,255,.25)}
+.top .ai{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;
+ font-size:13px;font-weight:900;color:var(--brand);background:var(--brand-soft);
+ border:1.5px solid rgba(0,194,178,.35)}
+.top .ava{width:36px;height:36px;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line-2)}
+.top .ava img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.subs button.on::after{width:24px;height:4px;border-radius:4px;background:var(--brand)}
+.subs .gear{font-size:19px}
+
+/* 找游戏：整列大图推荐卡 */
+.big{background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);
+ border:1px solid var(--line);margin-bottom:14px}
+.big .bm{position:relative;width:100%;aspect-ratio:1.55/1;background:var(--surface-2);overflow:hidden}
+.big .bm img{width:100%;height:100%;object-fit:cover}
+.big .bb{padding:13px 15px 15px}
+.big .bh{display:flex;align-items:baseline;gap:7px}
+.big .bh b{font-size:19px;font-weight:900;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big .bs{margin-left:auto;flex:none;text-align:right;line-height:1}
+.big .bs small{display:block;font-size:10px;font-weight:900;color:var(--brand);letter-spacing:.3px}
+.big .bs b{display:block;font-size:25px;font-weight:900;color:var(--brand);margin-top:2px}
+.big .bd{font-size:12.5px;color:var(--text-2);margin:8px 0 10px;line-height:1.6;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.big .bt{display:flex;gap:8px;flex-wrap:wrap}
+.big .bt span{font-size:11px;font-weight:700;color:#f4762c;padding:4px 9px;border-radius:7px;
+ background:rgba(255,140,60,.11)}
+.big .bt span em{font-style:normal;color:var(--brand);background:var(--brand-soft)}
+
+/* 视图内标题行 */
+.vhead{display:flex;align-items:center;gap:10px;margin:0 0 13px}
+.vhead h1{margin:0;font-size:22px;font-weight:900;flex:1;min-width:0}
+.vhead .vi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+ font-size:17px;color:var(--text-2);flex:none}
+.vhead .va{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+ font-size:16px;background:var(--surface-2);overflow:hidden;flex:none}
+.vhead .va img{width:100%;height:100%;object-fit:cover}
+/* 社区：主分栏红点 / 频道下拉 / 黑色发布按钮 */
+.subs .rd{position:absolute;top:9px;right:-8px;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.subs button{position:relative}
+.channel{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.channel .rscroll{flex:1;margin:0}
+.channel .cv{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+ color:var(--text-2);background:var(--surface-2);flex:none}
+.fab{background:#101722;box-shadow:0 8px 24px rgba(10,18,34,.3);font-weight:400}
+.cc .ct b{font-size:13px;line-height:1.5}
+.cc .meta .ca img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.cc .meta .lk{font-size:13px;color:var(--text-3)}
+
+/* 消息：渐变圆环 / 论坛标签 / 行内菜单 */
+.mcats .ci{position:relative;border:0}
+.mcats .cw::before{content:"";position:absolute;inset:-5px;border-radius:24px;
+ background:conic-gradient(from 200deg,#ffd44d,#00d0c0,#3a7bff,#ff5fa2,#ffd44d);z-index:0}
+.mcats .ci{z-index:1}
+.mrow .mb b i{color:var(--text-3);font-weight:600}
+.mrow .mr em{font-style:normal;display:block;margin-top:6px;font-size:13px;color:var(--text-3)}
+
+/* 我的游戏：胶囊组与卸载 */
+.mgrow .mb .open{background:linear-gradient(100deg,#00cdbb,#00b3a6)}
+.mgrow .mb .grp{display:flex;gap:0;border:1px solid var(--line-2);border-radius:11px;overflow:hidden}
+.mgrow .mb .grp button{border:0;border-radius:0;border-right:1px solid var(--line-2)}
+.mgrow .mb .grp button:last-child{border-right:0}
+.mgrow .mt .more{font-size:17px;color:var(--text-3);padding:4px 2px}
+.mcount{display:flex;align-items:center;font-size:11px;color:var(--text-3);margin-bottom:10px}
+.mcount b{color:var(--text-2);font-weight:700;margin-right:auto}
+/* 详情页：媒体区改为上方横滑 */
+.pmedia{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+ scroll-behavior:smooth;background:var(--surface-2);aspect-ratio:3/2}
+.pmedia .slide{flex:0 0 100%;scroll-snap-align:start;position:relative;width:100%;height:100%;overflow:hidden}
+.pmedia .slide>img{width:100%;height:100%;object-fit:cover}
+.pmedia .slide>video{width:100%;height:100%;object-fit:contain;background:#000}
+.pmedia .slide .sph{width:100%;height:100%;display:grid;place-items:center;font-size:52px;
+ background:linear-gradient(140deg,var(--brand-soft),var(--surface-3))}
+.pmedia .slide .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 11px;color:#fff;
+ font-size:11.5px;font-weight:700;text-align:center;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55))}
+.pmedia .slide .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;
+ border-radius:50%;display:grid;place-items:center;font-size:21px;color:#fff;background:rgba(10,14,24,.6);
+ border:1px solid rgba(255,255,255,.3)}
+.pcount{display:flex;align-items:center;justify-content:center;gap:5px;padding:7px;background:var(--surface);
+ border-bottom:1px solid var(--line)}
+.pcount i{width:5px;height:5px;border-radius:50%;background:var(--surface-3)}
+.pcount i.on{background:var(--brand);width:14px;border-radius:4px}
+.pcount span{font-size:10px;color:var(--text-3);margin-left:6px}
+.mtabs button{flex:1}
+/* 游戏论坛 */
+.fhead{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.fhead b{flex:1;font-size:14px}
+.fhead .btn{flex:none}
+.fpost{display:flex;gap:10px;padding:12px;border-radius:var(--r);background:var(--surface);
+ box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:10px}
+.fpost .fa{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+ font-size:16px;background:var(--surface-2);flex:none;overflow:hidden}
+.fpost .fa img{width:100%;height:100%;object-fit:cover}
+.fpost .fb{flex:1;min-width:0}
+.fpost .fb b{display:block;font-size:13px;font-weight:800}
+.fpost .fb p{margin:5px 0 0;font-size:11.5px;color:var(--text-2);line-height:1.6}
+.fpost .fb small{display:block;font-size:10px;color:var(--text-3);margin-top:7px}
+.fpost .fl{flex:none;align-self:center;font-size:11px;color:var(--brand);font-weight:700}
+.subs .gear img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+.top .logo{font-size:10px;letter-spacing:.6px}
+.top .search{white-space:nowrap;overflow:hidden}
+.top .search span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ==================== 10.2 · 三态接入 / 今日游戏 ==================== */
+.stb{flex:none;font-size:10px;font-weight:700;color:var(--text-2);background:var(--surface-2);
+ border-radius:5px;padding:2px 6px;line-height:1.35}
+.stb.rv{color:#e07a1a;background:rgba(255,160,50,.13)}
+.pft .pfb.soft{color:var(--gold);background:rgba(255,160,50,.13)}
+.big .bh .stb{font-size:10px;padding:2px 6px}
+.ptitle .pn{display:flex;align-items:center;gap:7px;min-width:0}
+.ptitle .pn b{display:block;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.big .bs small{letter-spacing:0;font-size:9px;color:var(--text-3)}
+
+/* 今日游戏 · 横滑大卡流 */
+.tintro{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+.tintro b{font-size:14px;font-weight:800;white-space:nowrap}
+.tintro .sep{color:var(--line-2)}
+.tintro .old{font-size:12px;color:var(--text-3);white-space:nowrap}
+.tintro .swap{margin-left:auto;flex:none;padding:5px 11px;border-radius:9px;font-size:11px;
+ font-weight:700;color:var(--text-2);border:1px solid var(--line-2);background:var(--surface)}
+.tflow{display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+ margin:0 -14px 16px;padding:0 14px 4px}
+.tcard{flex:0 0 calc(100% - 30px);scroll-snap-align:start;background:var(--surface);
+ border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line);overflow:hidden}
+.tcard .tm{position:relative;width:100%;aspect-ratio:16/9;background:var(--surface-2);overflow:hidden}
+.tcard .tm img{width:100%;height:100%;object-fit:cover}
+.tcard .tm .idx{position:absolute;top:10px;right:10px;padding:4px 9px;border-radius:9px;
+ font-size:10px;font-weight:800;color:#fff;background:rgba(10,16,28,.6)}
+.tcard .te{padding:11px 14px 0;font-size:11px;font-weight:700;color:var(--text-2)}
+.tcard .ti2{display:flex;align-items:center;gap:10px;padding:10px 14px 0}
+.tcard .tic{width:56px;height:56px;border-radius:13px;object-fit:cover;flex:none;
+ background:var(--surface-2);display:grid;place-items:center;font-size:24px}
+.tcard .tt{flex:1;min-width:0}
+.tcard .tt b{display:block;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcard .tt .sub{font-size:11px;color:var(--brand);font-weight:700;margin-top:4px}
+.tcard .tt .sub em{font-style:normal;color:var(--text-2);font-weight:600;margin-left:5px}
+.tcard .ts{text-align:right;flex:none}
+.tcard .ts small{display:block;font-size:9px;font-weight:900;color:var(--brand)}
+.tcard .ts b{display:block;font-size:23px;font-weight:900;color:var(--brand);line-height:1.2}
+.tcard .tb{display:flex;gap:9px;padding:13px 14px 15px}
+.tcard .tb button{flex:1;height:40px;border-radius:12px;font-size:13px;font-weight:800}
+.tcard .tb .join{color:var(--text);background:var(--surface-2)}
+.tcard .tb .pri{color:#fff;background:linear-gradient(100deg,#00cdbb,#00b3a6)}
+
+/* 游戏日历 */
+.cal{margin-top:20px;background:var(--surface);border-radius:18px 18px 0 0;
+ border:1px solid var(--line);padding:14px}
+.cal .grip{width:38px;height:4px;border-radius:4px;background:var(--surface-3);margin:0 auto 12px}
+.calhead{display:flex;align-items:center;gap:16px}
+.calhead b{font-size:17px;font-weight:900}
+.calhead span{font-size:14px;color:var(--text-3)}
+.calhead .ci{margin-left:auto;font-size:19px;color:var(--text-2)}
+.caldate{display:flex;align-items:center;gap:8px;margin:14px 0 10px;font-size:12px}
+.caldate b{font-size:15px;font-weight:800}
+.caldate .pk{font-size:10.5px;font-weight:700;color:var(--brand);background:var(--brand-soft);
+ padding:3px 8px;border-radius:7px}
+.caldate .cnt{margin-left:auto;color:var(--text-3);font-size:11px}
+.calgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calcard{border-radius:13px;overflow:hidden;background:var(--surface-2);min-width:0}
+.calcard .cm{width:100%;aspect-ratio:16/10;background:var(--surface-3);overflow:hidden}
+.calcard .cm img{width:100%;height:100%;object-fit:cover}
+.calcard .cb{padding:8px 9px 10px;background:var(--surface)}
+.calcard .cb b{display:block;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calcard .cb small{display:block;font-size:10px;color:var(--text-3);margin-top:4px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:340px){.tcard{flex-basis:calc(100% - 16px)}}
+.mgrow .mb .open.soft{color:var(--gold);background:rgba(255,160,50,.13)}
+.mgrow .mt .t b{display:flex;align-items:center;gap:5px}
+.calhead button{font-size:17px;font-weight:900;color:var(--text-3);position:relative}
+.calhead button.on{color:var(--text)}
+.calhead button.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);
+ bottom:-7px;width:18px;height:3px;border-radius:3px;background:var(--brand)}
+.ptags .tag{padding:5px 12px;border-radius:9px;font-size:11px;font-weight:600;
+ border:1px solid var(--line-2);color:var(--text-2)}
+.top .ava,.vhead .va,.subs .gear,.fpost .fa{color:var(--brand);font-weight:800;background:var(--brand-soft)}
+.yrhead{text-align:center;padding:6px 0 2px}
+.yrhead b{display:block;font-size:18px;font-weight:900}
+.yrhead small{display:block;font-size:11px;color:var(--text-3);margin-top:5px}
+.ph.missing,.sph{font-size:12px;font-weight:700;color:var(--text-3);letter-spacing:.5px}
+.tintro .old{font-size:12px;color:var(--text-3);white-space:nowrap}
+.tcard .tb .pri{flex:1}
+.tcard .ts b{margin-top:0}
+.calcard .cb small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calcard .cstate{font-size:10px;color:var(--brand);font-weight:700;margin:6px 0 8px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calcard .cbtn{width:100%;height:32px;border-radius:10px;font-size:12px;font-weight:800;
+ color:var(--brand);background:var(--brand-soft)}
+.calcard .cbtn.soft{color:var(--gold);background:rgba(255,160,50,.13)}
+.caldate .pk+.pk{margin-left:2px}
+.app.no-subs .subs{display:none}
+.mchips{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;margin:2px 0 14px}
+.mchips button{flex:none;padding:8px 15px;border-radius:20px;font-size:13px;font-weight:700;
+ color:var(--text-2);background:var(--surface-2)}
+.mchips button.on{color:#fff;background:#101722}
+.msgsw{flex:none;padding:4px 10px;border-radius:9px;font-size:11px;font-weight:700;
+ color:var(--text-2);background:var(--surface-2)}
+.msgsw.on{color:var(--brand);background:var(--brand-soft)}
+.caldate{flex-wrap:nowrap;gap:6px}
+.caldate b,.caldate .pk,.caldate .cnt{white-space:nowrap;flex:none}
+.caldate .cnt{margin-left:auto}
+.mgrow .mt .t small em{margin-left:5px;font-style:normal}
+.top .ava,.vhead .va,.mine-top .av,.cc .meta .ca,.fpost .fa{position:relative}
+.top .ava img,.vhead .va img,.subs .gear img,.mine-top .av img,
+.cc .meta .ca img,.fpost .fa img{position:absolute;top:0;left:0;display:block;
+ width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.subs .gear img{left:8px;width:30px;height:30px}
+.subs .gear,.mine-top .av,.cc .meta .ca,.fpost .fa{overflow:hidden}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="logo" data-act="tab" data-p="home">NEBULA</button>
+    <button class="search" data-act="search"><i>🔍</i><span id="searchHint">搜索游戏 / 玩家</span></button>
+    <button class="ai" data-act="yearly" title="我的年度游戏报告">✦</button>
+    <button class="ava" data-act="me" id="topAva">🚀</button>
+  </header>
+  <div class="subs" id="subs"></div>
+  <div class="views" id="views">
+    <section class="view on" id="v-home"></section>
+    <section class="view" id="v-rank"></section>
+    <section class="view" id="v-community"></section>
+    <section class="view" id="v-message"></section>
+    <section class="view" id="v-mine"></section>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+<button class="fab" data-act="compose" id="fab" style="display:none">＋</button>
+<div class="page" id="page"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   NEBULA 10.0 · 从零重构
+   结构：数据层 → 通信层 → 渲染层 → 动作层
+   原则：可见按钮都绑定动作；不展示无来源内容
+   ============================================================ */
+const VER='10.11';
+const GAMES=[
+ {"id":"001","name":"王者台词鉴赏","img":"./img/001.jpg","cat":"其他","desc":"王者荣耀各英雄/皮肤台词","path":"./games/001.html","st":"live","tag":"英雄台词一网打尽"},
+ {"id":"002","name":"知语","img":"./img/002.jpg","cat":"其他","desc":"实时对话/ai聊天","path":"./games/002.html","st":"live","tag":"随时聊上两句"},
+ {"id":"003","name":"设备信息","img":"./img/003.jpg","cat":"其他","desc":"显示你的设备信息详情","path":"./games/003.html","st":"live","tag":"一眼看懂你的设备"},
+ {"id":"004","name":"天气","img":"./img/004.jpg","cat":"其他","desc":"实时天气显示","path":"./games/004.html","st":"live","tag":"出门前先看天气"},
+ {"id":"005","name":"接星星","img":"./img/005.jpg","cat":"休闲","desc":"测试游戏","path":"./games/005.html","st":"live","tag":"轻松上手试一把"},
+ {"id":"006","name":"跳一跳","img":"./img/006.jpg","cat":"休闲","desc":"极简手感闯关小游戏，长按蓄力、松手跳跃。精准落在方块中心可加分，距离越远难度越高。比拼手感与耐心，随时随地轻松游玩。","path":"./games/006.html","st":"live","tag":"长按蓄力，精准落点"},
+ {"id":"007","name":"贪吃蛇","img":"./img/007.jpg","cat":"休闲","desc":"经典休闲小游戏，操控小蛇吞食食物变长。避开墙壁与自身身体，存活越久分数越高。操作简单、节奏轻松，适合休闲解压、挑战最高分。","path":"./games/007.html","st":"live","tag":"别撞墙，也别撞自己"},
+ {"id":"008","name":"围棋","img":"./img/008.jpg","cat":"策略","desc":"传统经典策略棋类，黑白对弈、占地围空。通过布局、围杀、取舍争夺棋盘领地。玩法深邃、锻炼大局思维，新手可玩、高手可深究。","path":"./games/008.html","st":"live","tag":"黑白围空，比拼大局"},
+ {"id":"009","name":"扫雷","img":"./img/009.jpg","cat":"解谜","desc":"点开格子，依靠数字提示避开地雷，清空所有安全区域就算胜利，考验推理。","path":"./games/009.html","st":"live","tag":"从数字里找地雷"},
+ {"id":"010","name":"飞行棋","img":"./img/010.jpg","cat":"休闲","desc":"掷骰子决定步数，抢先把全部棋子送到终点。运气和策略并存，适合多人一起玩。","path":"./games/010.html","st":"live","tag":"掷骰子抢先到终点"},
+ {"id":"011","name":"俄罗斯方块","img":"./img/011.jpg","cat":"休闲","desc":"操控下落方块，填满横向一行即可消除，堆到顶部就结束，挑战你的反应。","path":"./games/011.html","st":"beta","tag":"填满一行就消除"},
+ {"id":"012","name":"大富翁","img":"./img/012.jpg","cat":"策略","desc":"掷骰子前进，买地建房、收取租金，想方设法把对手掏空，欢乐多人桌游。","path":"./games/012.html","st":"live","tag":"买地收租掏空对手"},
+ {"id":"013","name":"保卫萝卜","img":"./img/013.jpg","cat":"休闲","desc":"塔防小游戏，放置炮台消灭怪物，保护萝卜不被抓走。","path":"./games/013.html","st":"live","tag":"摆好炮台守住萝卜"},
+ {"id":"014","name":"植物大战僵尸","img":"./img/014.jpg","cat":"策略","desc":"种植各类植物抵御僵尸进攻，合理搭配防线守住家园。","path":"./games/014.html","st":"live","tag":"种植物守住家园"},
+ {"id":"015","name":"军棋","img":"./img/015.jpg","cat":"策略","desc":"暗棋对战，靠棋子等级克制与排兵布阵，策略博弈猜对手棋子。","path":"./games/015.html","st":"live","tag":"暗棋翻子猜等级"},
+ {"id":"016","name":"象棋","img":"./img/016.jpg","cat":"策略","desc":"传统双人对弈，车马炮协同进攻，先拿下对方将/帅即可取胜。","path":"./games/016.html","st":"live","tag":"车马炮协同进攻"},
+ {"id":"017","name":"跳棋","img":"./img/017.jpg","cat":"休闲","desc":"多人益智棋，借助棋子跳跃前进，率先全部抵达对面终点获胜。","path":"./games/017.html","st":"live","tag":"借跳前进抢先到"},
+ {"id":"018","name":"五子棋","img":"./img/018.jpg","cat":"休闲","desc":"黑白落子，先连成五颗一线获胜，简单又考验策略。","path":"./games/018.html","st":"live","tag":"先连五颗就赢"},
+ {"id":"019","name":"消消乐","img":"./img/019.jpg","cat":"休闲","desc":"交换方块，三个及以上相同图案消除，轻松解压。","path":"./games/019.html","st":"live","tag":"三连消除轻松解压"},
+ {"id":"020","name":"连连看","img":"./img/020.jpg","cat":"休闲","desc":"找到相同图案连线消除，考验眼力和反应。","path":"./games/020.html","st":"live","tag":"找相同图案连线"},
+ {"id":"021","name":"狼人杀","img":"./img/021.jpg","cat":"解谜","desc":"抽取身份，发言推理，狼人伪装，好人找出狼人，烧脑博弈。","path":"./games/021.html","st":"live","tag":"发言推理找出狼人"},
+ {"id":"022","name":"2048","img":"./img/022.jpg","cat":"休闲","desc":"滑动数字方块，相同数字合并，合成2048即可通关。","path":"./games/022.html","st":"beta","tag":"合到 2048 就通关"},
+ {"id":"023","name":"数独","img":"./img/023.jpg","cat":"解谜","desc":"在九宫格内填入数字，保证每行每列数字不重复。","path":"./games/023.html","st":"live","tag":"行列不重复填九宫"},
+ {"id":"024","name":"愤怒的小鸟","img":"./img/024.jpg","cat":"休闲","desc":"弹射小鸟，击碎障碍物，消灭绿猪闯关。","path":"./games/024.html","st":"live","tag":"弹射小鸟砸绿猪"},
+ {"id":"025","name":"切水果","img":"./img/025.jpg","cat":"休闲","desc":"滑动屏幕切开水果，避开炸弹，挑战高分。","path":"./games/025.html","st":"live","tag":"滑屏切果躲炸弹"},
+ {"id":"026","name":"赛车","img":"./img/026.jpg","cat":"竞速","desc":"操控车辆竞速，超越对手，冲刺终点。","path":"./games/026.html","st":"live","tag":"超车冲刺到终点"},
+ {"id":"027","name":"枪战","img":"./img/027.jpg","cat":"动作","desc":"瞄准射击，对战敌人，考验反应与准度。","path":"./games/027.html","st":"beta","tag":"瞄准射击拼反应"},
+ {"id":"028","name":"泡泡龙","img":"./img/028.jpg","cat":"休闲","desc":"发射泡泡，同色消除，清空上方泡泡过关。","path":"./games/028.html","st":"live","tag":"同色泡泡一发消除"},
+ {"id":"029","name":"飞机大战","img":"./img/029.jpg","cat":"动作","desc":"操控战机躲避弹幕，击落敌机，收集道具挑战高分。","path":"./games/029.html","st":"live","tag":"躲弹幕击落敌机"},
+ {"id":"030","name":"狙击外星人","img":"./img/030.jpg","cat":"动作","desc":"寻找隐藏的外星人，瞄准射击，考验眼力与准度。","path":"./games/030.html","st":"live","tag":"找出藏起来的外星人"},
+ {"id":"031","name":"球球大作战","img":"./img/031.jpg","cat":"动作","desc":"控制小球吞噬其他小球，不断变大，争夺排名。","path":"./games/031.html","st":"live","tag":"越吃越大争排名"},
+ {"id":"032","name":"黄金矿工","img":"./img/032.jpg","cat":"休闲","desc":"操控钩子抓取矿石，收集金子，争取更高分数。","path":"./games/032.html","st":"live","tag":"抓矿石收金子"},
+ {"id":"033","name":"坦克大战","img":"./img/033.jpg","cat":"动作","desc":"驾驶坦克击毁敌方坦克，守护基地，策略对战。","path":"./games/033.html","st":"live","tag":"驾驶坦克守基地"},
+ {"id":"034","name":"捕鱼达人","img":"./img/034.jpg","cat":"动作","desc":"发射渔网捕捉海中鱼类，收获金币，休闲解压。","path":"./games/034.html","st":"live","tag":"撒网捕鱼收金币"},
+ {"id":"035","name":"打地鼠","img":"./img/035.jpg","cat":"动作","desc":"目标是敲打冒出头的地鼠获得分数，地鼠会随机出现和消失，考验反应速度。","path":"./games/035.html","st":"beta","tag":"地鼠冒头就敲"},
+ {"id":"036","name":"合成大西瓜","img":"./img/036.jpg","cat":"动作","desc":"相同水果碰撞合并成更大水果，不断合成，目标合成大西瓜，空间满则结束。","path":"./games/036.html","st":"live","tag":"两颗合成更大一颗"},
+ {"id":"037","name":"拼图","img":"./img/037.jpg","cat":"休闲","desc":"把打乱的碎片放到对应位置，还原完整原图，锻炼观察力和耐心。","path":"./games/037.html","st":"live","tag":"把碎片放回原位"},
+ {"id":"038","name":"别踩白块","img":"./img/038.jpg","cat":"动作","desc":"只点击黑色方块，避开白色方块，跟着节奏快速点按，考验手速与节奏感。","path":"./games/038.html","st":"live","tag":"只点黑块跟节奏"},
+ {"id":"039","name":"斗地主","img":"./img/039.jpg","cat":"策略","desc":"经典三人纸牌，叫地主抢庄，先出完手牌即可获胜。","path":"./games/039.html","st":"live","tag":"叫地主先出完牌"},
+ {"id":"040","name":"跑酷","img":"./img/040.jpg","cat":"竞速","desc":"操控角色向前奔跑，不断躲避障碍，跑得越远分数越高。","path":"./games/040.html","st":"reserve","tag":"一路躲障碍跑更远"},
+ {"id":"041","name":"躲猫猫","img":"./img/041.jpg","cat":"休闲","desc":"一方躲藏隐蔽，一方搜寻抓人，趣味对抗玩法。","path":"./games/041.html","st":"live","tag":"躲好还是找出来"},
+ {"id":"042","name":"星海垂钓","img":"./img/042.jpg","cat":"休闲","desc":"抛竿等待咬钩，把握时机收线，钓起各类鱼类赢取奖励。","path":"./games/042.html","st":"reserve","tag":"等咬钩再收线"},
+ {"id":"043","name":"星轨穿越","img":"./img/043.jpg","cat":"动作","desc":"驾驶星舰穿越环形星门，左右闪避漂浮陨石，飞得越远分数越高。","path":"./games/043.html","st":"beta","tag":"穿星门躲陨石"},
+ {"id":"044","name":"我的同事不是人","img":"./img/044.jpg","cat":"解谜","desc":"检查来访者的身份，通过查证件、看外观、打电话核实，找出伪装的伪人；发现异常就按警报清理，全部排查完即可过关。","path":"./games/044.html","st":"reserve","tag":"查证件找出伪人"},
+ {"id":"045","name":"找不同","img":"./img/045.jpg","cat":"解谜","desc":"对比两张图片，找出隐藏差异，考验观察力。","path":"./games/045.html","st":"reserve","tag":"两图之间找差异"},
+ {"id":"046","name":"涂鸦大乱斗","img":"./img/046.jpg","cat":"动作","desc":"喷射颜料抢占地盘，多人欢乐涂色对战。","path":"./games/046.html","st":"beta","tag":"喷颜料抢地盘"},
+ {"id":"047","name":"造景贴纸","img":"./img/047.jpg","cat":"休闲","desc":"自由摆放贴纸搭建场景，随心创作治愈小画面。","path":"./games/047.html","st":"reserve","tag":"贴纸搭出小场景"}];
+const CATS=['全部','休闲','动作','策略','解谜','竞速','其他'];
+const TABS=[['home','找游戏','🎮'],['rank','排行榜','🏆'],['community','社区','💬'],['message','消息','✉️'],['mine','我的游戏','🕹️']];
+const SUBS={
+ home:[['推荐','recommend'],['今日游戏','pick'],['游戏分类','cat']],
+ rank:[['热门榜','hot'],['热玩榜','play'],['分类榜','cat'],['成绩榜','score']],
+ community:[['关注','follow'],['发现','recommend'],['热榜','topic'],['论坛','forum']],
+ message:[['消息','all'],['未读','unread']],
+ mine:[['全部','all'],['玩过','played'],['收藏','fav'],['预约','reserve'],['最近','recent']]
+};
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const CLOUD_DEFAULT='./cloud/api.php';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{n=Number(n)||0;return n>=10000?(n/10000).toFixed(1)+'万':n.toLocaleString('zh-CN')};
+const rel=ts=>{const s=Math.max(0,Date.now()-Number(ts||0))/1000;
+ if(s<60)return'刚刚';if(s<3600)return Math.floor(s/60)+'分钟前';if(s<86400)return Math.floor(s/3600)+'小时前';
+ if(s<604800)return Math.floor(s/86400)+'天前';return new Date(ts).toLocaleDateString('zh-CN')};
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const game=id=>GAMES.find(g=>g.id===id)||null;
+function avatarHTML(uid){
+ const a=uid===DB.session?ME():(DB.accounts[uid]||null);
+ if(a&&a.avatarImg)return '<img src="'+esc(a.avatarImg)+'" alt="头像">';
+ return esc((a&&a.avatar)||'🚀');
+}
+function installed(id){return D().installed.includes(id)}
+function stOf(g){return g.st||'live'}
+function playable(g){return stOf(g)!=='reserve'}
+function stBadge(g){const s=stOf(g);return s==='beta'?'测试':s==='reserve'?'预约':''}
+function reserved(id){return D().reserved.includes(id)}
+function badgeHTML(g,cls){const b=stBadge(g);
+ return b?'<span class="stb '+(b==='预约'?'rv':'')+' '+(cls||'')+'">'+b+'</span>':''}
+/* 三类状态共用的动作按钮：live=下载、beta=参与测试、reserve=预约；可进入的加入后变「打开」 */
+function actionBtn(g,cls,label){
+ const on=installed(g.id),st=stOf(g),rs=reserved(g.id);
+ let act,txt,soft=false;
+ if(st==='reserve'){act=rs?'reserved':'reserve';txt=rs?'已预约':'预约';soft=rs}
+ else if(on){act='launch';txt='打开'}
+ else if(st==='beta'){act='download';txt='参与测试'}
+ else{act='download';txt='下载'}
+ return '<button class="'+(cls||'go')+(soft?' soft':'')+'" data-act="'+act+
+  '" data-id="'+esc(g.id)+'">'+esc(label||txt)+'</button>';
+}
+function primaryBtn(g){
+ const on=installed(g.id),st=stOf(g),rs=reserved(g.id);
+ if(st==='reserve')return '<button class="pfb pri'+(rs?' soft':'')+'" data-act="'+(rs?'reserved':'reserve')+
+  '" data-id="'+esc(g.id)+'">'+(rs?'已预约':'预约')+'</button>';
+ if(on)return '<button class="pfb pri" data-act="launch" data-id="'+esc(g.id)+'">打开</button>';
+ return '<button class="pfb pri" data-act="download" data-id="'+esc(g.id)+'">'+(st==='beta'?'参与测试':'下载')+'</button>';
+}
+function gameMedia(gid){
+ const g=game(gid)||{},dir='./games/media/'+gid+'/';
+ return{video:dir+'trailer.mp4',dir,
+  play:[1,2,3].map(i=>({src:dir+'play'+i+'.jpg',i}))};
+}
+const imgTag=(g,cls,alt)=>g&&g.img?'<img class="'+cls+'" data-gid="'+esc(g.id)+'" src="'+esc(g.img)+'" alt="'+esc(alt||g.name)+'" loading="lazy" onerror="IMGFAIL(this)">':
+ '<div class="'+cls+' ph">🎮</div>';
+function IMGFAIL(el){if(el.dataset.failed)return;el.dataset.failed=1;
+ const ph=document.createElement('div');
+ ph.className=el.className+' ph missing';ph.textContent='暂无封面';el.replaceWith(ph)}
+
+/* ---------------- 数据层 ---------------- */
+const KEY='nebula10';
+let DB={accounts:{},session:null,store:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.accounts)DB=o}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('空间不足，部分记录可能未保存','err')}}
+function blank(){return{scores:[],stats:{},fav:[],recent:[],posts:[],notices:[],installed:[],reserved:[],
+ settings:{theme:'light',reduce:false,mqtt:true,autoSync:true,cloud:CLOUD_DEFAULT,broker:0,bannerOff:false},
+ sync:{rev:0,last:0,status:'未同步'}}}
+function D(){if(!DB.session)return blank();
+ if(!DB.store[DB.session])DB.store[DB.session]=blank();
+ const d=DB.store[DB.session],b=blank();
+ for(const k in b)if(d[k]===undefined)d[k]=b[k];
+ for(const k in b.settings)if(d.settings[k]===undefined)d.settings[k]=b.settings[k];
+ return d}
+const ME=()=>DB.session?(DB.accounts[DB.session]||null):null;
+function notice(type,title,text,target){const d=D();d.notices.unshift({id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
+ type,title,text,target,ts:Date.now(),read:false});if(d.notices.length>120)d.notices.length=120;save();refreshDots()}
+function refreshDots(){const n=D().notices.filter(x=>!x.read).length;
+ const tb=$('#tabDot');if(tb)tb.classList.toggle('show',n>0)}
+
+/* ---------------- 通用 UI ---------------- */
+function toast(msg,type){const box=$('#toast');if(!box)return;
+ const t=document.createElement('div');t.className='tst';t.textContent=msg;
+ if(type==='err')t.style.background='rgba(180,50,60,.94)';
+ box.appendChild(t);setTimeout(()=>{t.style.transition='opacity .25s';t.style.opacity='0';setTimeout(()=>t.remove(),260)},2200)}
+function modal(o){const r=$('#modal');
+ r.innerHTML='<div class="mask" data-act="close"></div><div class="sheet"><div class="shd"><h3>'+esc(o.title||'')+'</h3>'+
+  '<button class="x" data-act="close">✕</button></div><div class="sbd">'+(o.body||'')+'</div>'+
+  (o.footer?'<div class="sft">'+o.footer+'</div>':'')+'</div>';
+ r.classList.add('on');if(o.mount)o.mount();return r}
+function closeModal(){const r=$('#modal');r.classList.remove('on');r.innerHTML=''}
+
+/* UI 状态（不持久化，刷新回到推荐） */
+const UI={view:'home',sub:{},cat:'全部',catRank:'全部',cmCat:'推荐',notifCat:'all',ptab:'detail',
+ pmedia:'trailer',gid:null,search:'',notifUnread:false,launchAt:0,launchId:null};
+function subKey(){const s=SUBS[UI.view]||SUBS.home;return UI.sub[UI.view]||(UI.view==='community'?'recommend':s[0][1])}
+function setSub(v){UI.sub[UI.view]=v;if(UI.view==='community')UI.cmCat='推荐';renderSubs();render()}
+
+/* ---------------- 实时通道（零依赖 MQTT over WebSocket） ---------------- */
+const NET={ws:null,buf:new Uint8Array(0),state:'offline',retry:0,timer:null,peers:{},posts:{},play:{}};
+function encLen(n){const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o}
+function utf8(s){const b=new TextEncoder().encode(s);return[b.length>>8,b.length&255,...b]}
+function pkt(t,f,body){return new Uint8Array([(t<<4)|f,...encLen(body.length),...body])}
+function netSend(a){if(NET.ws&&NET.ws.readyState===1)NET.ws.send(a)}
+function netState(s){NET.state=s;const v=UI.view;
+ if(v==='community'||v==='rank')render()}
+function netConnect(){
+ if(!DB.session||!D().settings.mqtt){netState('offline');return}
+ if(NET.ws){try{NET.ws.onclose=null;NET.ws.close()}catch(e){}NET.ws=null}
+ clearTimeout(NET.timer);
+ let ws;try{ws=new WebSocket(BROKERS[D().settings.broker||0],['mqtt'])}catch(e){netState('offline');netRetry();return}
+ ws.binaryType='arraybuffer';NET.ws=ws;netState('connecting');
+ ws.onopen=()=>{NET.retry=0;NET.buf=new Uint8Array(0);
+  netSend(pkt(1,0,[...utf8('MQTT'),4,0x02,0,60,...utf8('nebula_'+DB.session+'_'+Math.random().toString(36).slice(2,7))]))};
+ ws.onmessage=ev=>{const a=new Uint8Array(ev.data),m=new Uint8Array(NET.buf.length+a.length);
+  m.set(NET.buf);m.set(a,NET.buf.length);NET.buf=m;netParse()};
+ ws.onclose=()=>{if(NET.ws!==ws)return;netState('offline');netRetry()};
+ ws.onerror=()=>netState('offline');
+}
+function netRetry(){if(!DB.session||!D().settings.mqtt)return;
+ NET.retry=Math.min(NET.retry+1,5);clearTimeout(NET.timer);
+ NET.timer=setTimeout(netConnect,[2000,4000,8000,15000,30000][NET.retry-1])}
+function netPublish(topic,obj){if(NET.state!=='connected')return false;
+ netSend(pkt(3,0,[...utf8(topic),...new TextEncoder().encode(JSON.stringify(obj))]));return true}
+function netParse(){const b=NET.buf;let i=0;
+ while(i+2<=b.length){let mul=1,len=0,j=i+1,d,ok=false;
+  do{if(j>=b.length)break;d=b[j++];len+=(d&127)*mul;mul*=128;if(!(d&128)){ok=true;break}}while(j-i<5);
+  if(!ok||j+len>b.length)break;
+  const p=b.slice(i,j+len),type=p[0]>>4,flags=p[0]&15;let body=p.slice(j,j+len);i=j+len;
+  if(type===3&&(flags&6))body=body.slice(2);
+  if(type===2){if(body[1]===0){netState('connected');
+    netSend(pkt(8,2,[0,1,...['nebula/v3/forum','nebula/v3/play/+','nebula/v3/presence/+','nebula/v3/like','nebula/v3/score/+'].flatMap(t=>[...utf8(t),0])]));
+    netPublish('nebula/v3/presence/'+DB.session,{uid:DB.session,name:ME().nick,ts:Date.now()});netPublishPlay();
+    if(UI.view==='mine')render()}
+   else netState('offline')}
+  else if(type===3)netOnMessage(body);
+ }
+ NET.buf=b.slice(i)}
+function netOnMessage(body){if(body.length<2)return;
+ const tl=body.readUInt16BE?body.readUInt16BE(0):(body[0]<<8|body[1]);
+ const topic=new TextDecoder().decode(body.slice(2,2+tl));
+ let o;try{o=JSON.parse(new TextDecoder().decode(body.slice(2+tl)))}catch(e){return}
+ if(!o||o.uid===DB.session)return;
+ if(topic==='nebula/v3/forum'){
+  NET.posts[o.id]={id:o.id,uid:o.uid,name:o.name||'玩家',avatar:o.avatar||'🚀',
+   title:String(o.title||'').slice(0,40),text:String(o.text||'').slice(0,220),
+   gameId:o.gameId||'',likes:0,ts:o.ts||Date.now(),peer:true};
+  if(UI.view==='community')render();
+ }else if(topic==='nebula/v3/like'){
+  const p=NET.posts[o.id];if(p)p.likes=(p.likes||0)+1;
+  const d=D(),q=d.posts.find(x=>x.id===o.id);if(q&&o.uid!==DB.session)q.likes=(q.likes||0)+1;
+  if(UI.view==='community')render();
+ }else if(topic.startsWith('nebula/v3/play/')){
+  NET.play[o.uid]={uid:o.uid,ts:Date.now(),stats:o.stats||{}};
+  if(UI.view==='rank')render();
+ }else if(topic==='nebula/v3/presence/'){
+  NET.peers[o.uid]={uid:o.uid,name:o.name,ts:Date.now()};
+ }else if(topic.startsWith('nebula/v3/score/')){
+  NET.play[o.uid]={uid:o.uid,ts:Date.now(),stats:o.stats||{}};
+ }
+}
+function netPublishPlay(){const d=D();
+ netPublish('nebula/v3/play/'+DB.session,{uid:DB.session,ts:Date.now(),stats:d.stats})}
+
+/* ---------------- 云端同步 ---------------- */
+const CLOUD={busy:false};
+function cloudURL(){return D().settings.cloud||CLOUD_DEFAULT}
+async function cloudReq(action,opt){
+ const u=cloudURL()+(cloudURL().includes('?')?'&':'?')+'action='+action+'&device='+encodeURIComponent(DB.session||'')+'&_='+Date.now();
+ const init={method:opt&&opt.post?'POST':'GET',headers:{'Cache-Control':'no-cache'}};
+ if(opt&&opt.post){init.headers['Content-Type']='application/json';init.body=JSON.stringify(opt.post)}
+ const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);init.signal=ctl.signal;
+ try{const r=await fetch(u,init);clearTimeout(tm);
+  const txt=await r.text();
+  let j;try{j=JSON.parse(txt)}catch(e){throw new Error('节点返回了非数据内容')}
+  return{ok:r.ok&&j.ok!==false,j,status:r.status}
+ }catch(e){clearTimeout(tm);throw new Error(e.name==='AbortError'?'响应超时':(e.message||'连接不可用'))}
+}
+async function cloudSync(manual){
+ if(!DB.session)return;if(CLOUD.busy)return;CLOUD.busy=true;
+ const d=D(),t0=Date.now();
+ try{
+  const st=await cloudReq('status');
+  if(!st.ok)throw new Error(st.j.error||'状态读取失败');
+  const remote=Number(st.j.revision||0);
+  if(remote>d.sync.rev&&st.j.hasBackup!==false){
+   const pl=await cloudReq('pull');
+   if(pl.ok&&pl.j.payload&&typeof pl.j.payload==='object'){
+    mergeRemote(pl.j.payload);d.sync.rev=Number(pl.j.revision||remote)}
+  }
+  const cur=D(),body={payload:cur,revision:Math.max(cur.sync.rev,remote+1),
+   baseRevision:remote,clientTs:Date.now(),deviceId:DB.session,deviceName:ME().nick};
+  let push;try{push=await cloudReq('push',{post:body})}
+  catch(e){if(/409|冲突/.test(e.message)){
+    const s2=await cloudReq('status');const b2={...body,revision:Number(s2.j.revision||0)+1,baseRevision:Number(s2.j.revision||0)};
+    push=await cloudReq('push',{post:b2})}}
+  if(!push.ok){if(push.status===409){
+    const s3=await cloudReq('status');const b3={...body,revision:Number(s3.j.revision||0)+1,baseRevision:Number(s3.j.revision||0)};
+    const p3=await cloudReq('push',{post:b3});if(!p3.ok)throw new Error('同步未获确认');push=p3;
+   }else throw new Error(push.j.error||'上传未获确认')}
+  d.sync.rev=Number(push.j.revision||body.revision);d.sync.last=Date.now();
+  d.sync.status='已同步';save();
+  if(manual){toast('同步完成','ok');if(UI.view==='mine')render()}
+ }catch(e){
+  d.sync.status='等待重连 · 稍后自动继续';save();
+  if(manual){toast('暂时没连上，稍后自动继续','err');if(UI.view==='mine')render()}
+ }finally{CLOUD.busy=false}
+}
+function mergeRemote(p){
+ const d=D(),b=blank();
+ // 只补齐本机缺少的记录，不覆盖已有内容
+ if(Array.isArray(p.scores)){const seen=new Set(d.scores.map(x=>x.id||x.ts+'_'+x.gameId));
+  p.scores.forEach(x=>{const k=x.id||x.ts+'_'+x.gameId;if(!seen.has(k)){d.scores.push(x);seen.add(k)}})}
+ if(p.stats&&typeof p.stats==='object')for(const k in p.stats){
+  const a=d.stats[k],r=p.stats[k];if(!a)d.stats[k]=r;
+  else{const s={opens:Math.max(a.opens||0,r.opens||0),sec:Math.max(a.sec||0,r.sec||0),
+   best:Math.max(a.best||0,r.best||0),plays:Math.max(a.plays||0,r.plays||0)};
+   if(s.opens||s.sec||s.best||s.plays)d.stats[k]=s}}
+ if(Array.isArray(p.fav))p.fav.forEach(x=>{if(!d.fav.includes(x))d.fav.push(x)});
+ if(Array.isArray(p.posts)){const ids=new Set(d.posts.map(x=>x.id));
+  p.posts.forEach(x=>{if(x&&x.id&&!ids.has(x.id)){d.posts.push(x);ids.add(x.id)}})}
+ if(Array.isArray(p.notices)){const ids=new Set(d.notices.map(x=>x.id));
+  p.notices.forEach(x=>{if(x&&x.id&&!ids.has(x.id)){d.notices.push(x);ids.add(x.id)}})}
+ for(const k in b.settings)if(p.settings&&p.settings[k]!==undefined&&d.settings[k]===b.settings[k])d.settings[k]=p.settings[k];
+ d.scores.sort((x,y)=>(x.ts||0)-(y.ts||0));save()
+}
+/* 官方安装包检查：读真实 version.json，不伪造包体 */
+async function checkUpdate(manual){
+ try{
+  const r=await fetch('./cloud/version.json?_='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('版本信息暂不可读');
+  const v=await r.json();
+  const cur=VER,latest=String(v.latest||cur);
+  const has=latest!==cur&&String(latest).localeCompare(String(cur),undefined,{numeric:true})>0;
+  modal({title:'📲 版本更新',body:
+   '<div class="card" style="padding:14px;margin-bottom:12px"><b style="font-size:15px">'+
+   (has?'发现新版本 v'+esc(latest):'已是最新版本')+'</b>'+
+   '<div class="hint" style="margin-top:6px">当前 v'+esc(cur)+' · 官方最新版 v'+esc(latest)+'</div></div>'+
+   (Array.isArray(v.highlights)&&v.highlights.length?
+    '<div class="hint" style="margin-bottom:8px">本次亮点</div><div class="ptags">'+
+    v.highlights.map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>':'')+
+   '<div class="hint" style="margin-top:12px">'+(has?
+    '新版本上线后可在这里安装，账号、成绩与设置都会完整保留。':
+    '无需任何操作，继续玩就好。')+'</div>',
+   footer:'<button class="btn pri" data-act="close">知道了</button>'});
+ }catch(e){if(manual)toast('版本信息暂时读不到，不影响使用','err')}
+}
+
+/* ==================== 渲染层 ==================== */
+function renderSubs(){const box=$('#subs'),list=SUBS[UI.view]||SUBS.home,key=subKey();
+ box.innerHTML=list.map(x=>'<button class="'+(key===x[1]?'on':'')+'" data-act="sub" data-p="'+x[1]+'">'+x[0]+'</button>').join('')+
+  (UI.view==='home'?'<button class="gear hsearch" data-act="search">🔍</button>':'')+
+  (UI.view==='rank'?'<button class="gear" data-act="rankInfo">⚙</button>':'')+
+  (UI.view==='community'?'<button class="gear" data-act="search">🔍</button>'+
+   '<button class="gear" data-act="profile">'+avatarHTML(DB.session)+'</button>':'');}
+function renderTabs(){const box=$('#tabs');
+ box.innerHTML=TABS.map(x=>'<button class="'+(UI.view===x[0]?'on':'')+'" data-act="tab" data-p="'+x[0]+'">'+
+  '<span class="ti">'+x[2]+'</span>'+x[1]+(x[0]==='message'?'<i class="tb-dot" id="tabDot"></i>':'')+'</button>').join('');
+ refreshDots()}
+function render(){const app=$('.app');
+ app.classList.toggle('no-top',UI.view!=='home');
+ app.classList.toggle('no-subs',UI.view==='mine'||UI.view==='message');
+ app.classList.toggle('collapsed',UI.view==='home'&&$('#v-home').scrollTop>40);
+ renderSubs();renderTabs();
+ $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+UI.view));
+ $('#fab').style.display=UI.view==='community'?'grid':'none';
+ const f={home:renderHome,rank:renderRank,community:renderCommunity,message:renderMessage,mine:renderMine}[UI.view];
+ if(f)f();
+ $('#searchHint').textContent=UI.search?'已筛选：'+UI.search:'搜索游戏 / 玩家';
+ const a=ME();$('#topAva').innerHTML=DB.session?avatarHTML(DB.session):'🚀';
+ document.querySelector('meta[name=theme-color]').content=D().settings.theme==='dark'?'#0e1218':'#f5f6f8';
+}
+
+/* ---------- 榜单数据（本机 + 实时汇聚） ---------- */
+function hotRows(){
+ const map={},d=D();
+ const add=(gid,opens,sec,uid)=>{if(!game(gid))return;
+  if(!map[gid])map[gid]={gid,opens:0,sec:0,players:new Set()};
+  const r=map[gid];r.opens+=Number(opens)||0;r.sec+=Number(sec)||0;if(uid)r.players.add(uid)};
+ for(const gid in d.stats){const s=d.stats[gid]||{};add(gid,s.opens||0,s.sec||0,DB.session)}
+ for(const uid in NET.play){if(uid===DB.session)continue;const st=NET.play[uid].stats||{};
+  for(const gid in st)add(gid,st[gid].opens||0,st[gid].sec||0,uid)}
+ return Object.values(map).map(r=>({gid:r.gid,opens:r.opens,sec:r.sec,players:r.players.size,
+  heat:Math.round(r.opens*10+r.sec/60+Math.max(0,r.players.size-1)*12)}))
+  .sort((a,b)=>b.heat-a.heat||b.opens-a.opens)}
+function timeText(s){s=Number(s)||0;return s>=3600?(s/3600).toFixed(1)+' 小时':Math.round(s/60)+' 分钟'}
+function rkRow(g,n,score,sub,label){
+ return '<div class="rk'+(n<=3?' podium':'')+'" data-act="game" data-id="'+esc(g.id)+'"><span class="no">'+n+'</span>'+
+  '<div class="icw">'+imgTag(g,'ico',g.name)+(n<=3?'<span class="rec">🌿 编辑推荐 🌿</span>':'')+'</div>'+
+  '<div class="inf"><b>'+esc(g.name)+'</b><div class="sc">★ '+esc(score)+'<em>'+esc(g.cat||'游戏')+'</em></div>'+
+  '<div class="sub">'+esc(sub)+'</div></div>'+
+  actionBtn(g,'go',label)+'</div>'}
+
+/* ---------- 首页 ---------- */
+function recTags(g,d,rows){
+ // 主亮点来自这款游戏自己的玩法描述，第二枚是分类位次，都不用统一话术
+ const n=GAMES.filter(x=>x.cat===g.cat).findIndex(x=>x.id===g.id)+1;
+ return ['✦ '+esc(g.tag||g.cat),'✦ '+esc(g.cat)+' #'+n];
+}
+function bigCard(g,d,rows){
+ const r=rows.find(x=>x.gid===g.id),tags=recTags(g,d,rows);
+ return '<div class="big" data-act="game" data-id="'+esc(g.id)+'"><div class="bm">'+imgTag(g,'',g.name)+'</div>'+
+  '<div class="bb"><div class="bh"><b>'+esc(g.name)+'</b>'+badgeHTML(g)+
+  '<span class="bs"><b>'+(r?fmt(r.heat):'0')+'</b></span></div>'+
+  '<div class="bd">'+esc(g.desc||'这款游戏暂未填写介绍。')+'</div>'+
+  '<div class="bt">'+tags.map(x=>'<span>'+x+'</span>').join('')+'</div></div></div>';
+}
+/* 今日游戏 · 横滑大卡 + 游戏日历，与推荐纵向大卡流完全不同的版式 */
+const MOOD={休闲:'轻松一下',动作:'来点刺激',策略:'动动脑',解谜:'烧脑片刻',竞速:'冲一把',其他:'休息一下'};
+function catLabel(g){return g.cat==='其他'?'随手看看':g.cat}
+function stateWord(g){return stOf(g)==='reserve'?'测试招募中':stOf(g)==='beta'?'限量测试':(MOOD[g.cat]||g.cat)}
+function todayCard(g,d,rows,i,n){
+ const r=rows.find(x=>x.gid===g.id),b=stBadge(g);
+ return '<div class="tcard"><div class="tm">'+imgTag(g,'',g.name)+
+  '<span class="idx">'+(i+1)+'/'+n+'</span></div>'+
+  '<div class="te">'+(i===0?'✦ 符合你常玩的 '+esc(catLabel(g))+' 偏好':
+  '✦ 近 7 天 '+esc(catLabel(g))+' 新游')+(b?' · '+b:'')+'</div>'+
+  '<div class="ti2">'+imgTag(g,'tic',g.name)+
+  '<div class="tt"><b>'+esc(g.name)+' '+badgeHTML(g)+'</b><div class="sub">'+
+  esc(stateWord(g))+'<em>'+esc(g.tag||'').slice(0,9)+'</em></div></div>'+
+  '<div class="ts"><b>'+(r?fmt(r.heat):'0')+'</b></div></div>'+
+  '<div class="tb">'+actionBtn(g,'pri')+'</div></div>';
+}
+function calendarCard(g,rows){
+ const r=rows.find(x=>x.gid===g.id);
+ return '<div class="calcard" data-act="game" data-id="'+esc(g.id)+'"><div class="cm">'+
+  imgTag(g,'',g.name)+'</div><div class="cb"><b>'+esc(g.name)+' '+badgeHTML(g)+'</b>'+
+  '<small>'+esc(g.cat)+' · '+esc(g.tag||'')+'</small>'+
+  '<div class="cstate">◷ '+esc(stateWord(g))+(r?' · '+fmt(r.heat)+' 热度':'')+'</div>'+
+  actionBtn(g,'cbtn')+'</div></div>';
+}
+function renderToday(d,rows,list){
+ const n=6,src=list.length?list:GAMES;
+ const offset=(UI.pickPage||0)*n;
+ const picks=Array.from({length:Math.min(n,src.length)},(_,k)=>src[(offset+k)%src.length]);
+ let h='<div class="tintro"><b>近 7 天你可能感兴趣新游</b><span class="sep">|</span>'+
+  '<span class="old">按常玩偏好</span>'+
+  '<button class="swap" data-act="pickSwap">换一批</button></div>';
+ h+='<div class="tflow">'+picks.map((g,i)=>todayCard(g,d,rows,i,picks.length)).join('')+'</div>';
+ const upcoming=(UI.calTab==='soon'?GAMES.filter(g=>stOf(g)==='reserve'):
+   GAMES.filter(g=>stOf(g)==='reserve'||stOf(g)==='beta'));
+ const todayN=Object.values(d.stats).filter(s=>s.opens>0).length;
+ h+='<div class="cal"><div class="grip"></div><div class="calhead">'+
+  '<button data-act="calTab" data-p="cal" class="'+(UI.calTab!=='soon'?'on':'')+'">游戏日历</button>'+
+  '<button data-act="calTab" data-p="soon" class="'+(UI.calTab==='soon'?'on':'')+'">即将上线</button>'+
+  '<span class="ci">▦</span></div>'+
+  '<div class="caldate"><b>'+new Date().toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit'})+' 今天</b><span class="pk">◷ '+upcoming.length+' 款'+(UI.calTab==='soon'?'待上线':'新游动向')+'</span>'+
+  (todayN?'<span class="pk">✓ 已玩过 '+todayN+' 款</span>':'')+
+  '<span class="cnt">'+GAMES.length+' 款已收录</span></div>'+
+  '<div class="calgrid">'+upcoming.slice(0,6).map(g=>calendarCard(g,rows)).join('')+'</div></div>';
+ return h;
+}
+function renderHome(){
+ const d=D(),key=subKey(),rows=hotRows();
+ let list=GAMES.filter(g=>(UI.cat==='全部'||g.cat===UI.cat)&&(!UI.search||
+  (g.name+g.cat+g.desc).toLowerCase().includes(UI.search.toLowerCase())));
+ let h='';
+ if(key==='cat'){
+  h+='<div class="rscroll" style="margin-bottom:14px">'+CATS.map(c=>
+   '<button class="chip '+(UI.cat===c?'on':'')+'" data-act="cat" data-p="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>';
+  h+='<div class="sec"><h2>游戏分类</h2><span class="more">'+list.length+' 款</span></div>';
+  h+=list.length?'<div class="grid">'+list.map(g=>{
+   const s=d.stats[g.id]||{},r=rows.find(x=>x.gid===g.id);
+   return '<div class="gcard" data-act="game" data-id="'+esc(g.id)+'"><div class="gc">'+imgTag(g,'',g.name)+'</div>'+
+    '<div class="gb"><b>'+esc(g.name)+' '+badgeHTML(g)+'</b><small>'+esc(g.cat)+' · '+esc(g.desc||'').slice(0,18)+'</small>'+
+    '<div class="gl"><span class="rate">★ '+(r?fmt(r.heat):'—')+'</span>'+
+    actionBtn(g,'go')+'</div></div></div>'
+  }).join('')+'</div>':
+   '<div class="card"><div class="empty"><div class="ea">🔍</div><b>没有匹配的游戏</b>换个关键词或分类试试。</div></div>';
+ }else if(key==='pick'){
+  h+=renderToday(d,rows,list);
+ }else{
+  const cards=list;
+  h+='<div class="sec" style="margin-top:2px"><h2>为你推荐</h2>'+
+   '<span class="more">'+cards.length+' 款</span></div>';
+  h+=cards.length?cards.map(g=>bigCard(g,d,rows)).join(''):
+   '<div class="card"><div class="empty"><div class="ea">🔍</div><b>没有匹配的游戏</b>换个关键词试试。</div></div>';
+
+ }
+ $('#v-home').innerHTML=h}
+
+/* ---------- 排行榜 ---------- */
+function renderRank(){
+ const key=subKey(),rows=hotRows(),d0=D(),peers=Object.keys(NET.play).filter(x=>x!==DB.session).length;
+ let h='<div class="note">'+(key==='play'?'按累计游玩时长计算':
+   key==='score'?'按个人最高分排名':'按打开次数与游玩时长计算')+
+  (peers?' · 已汇聚 '+peers+' 位玩家':'')+
+  ' · '+(key==='score'?Object.keys(d0.scores.reduce((o,s)=>(o[s.gameId]=1,o),{})).length:rows.length)+' 款上榜</div>';
+ if(key==='cat'){
+  const cats=['全部',...CATS.slice(1)];
+  h+='<div class="rscroll">'+cats.map(c=>'<button class="chip '+(UI.catRank===c?'on':'')+
+   '" data-act="catRank" data-p="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>';
+ }
+ let list=[],order=[];
+ if(key==='play')list=rows.slice().sort((a,b)=>b.sec-a.sec||b.opens-a.opens);
+ else if(key==='score')list=[];
+ else if(key==='cat')list=UI.catRank==='全部'?rows:rows.filter(r=>game(r.gid).cat===UI.catRank);
+ else list=rows;
+ if(key==='score'){
+  const d=D(),best={};d.scores.forEach(s=>{if(!best[s.gameId]||s.score>best[s.gameId].score)best[s.gameId]=s});
+  const top=GAMES.filter(g=>best[g.id]).sort((a,b)=>best[b.id].score-best[a.id].score);
+  order=top.map(g=>g.id);
+  h+=top.length?top.map((g,i)=>rkRow(g,i+1,fmt(best[g.id].score),
+   '个人最佳 · '+rel(best[g.id].ts))).join(''):
+   '<div class="card"><div class="empty"><div class="ea">🏆</div><b>成绩榜还在等你</b>玩一局，成绩就会出现在这里。</div></div>';
+ }else{
+  order=list.map(r=>r.gid);
+  h+=list.length?list.map((r,i)=>{const g=game(r.gid);
+   return rkRow(g,i+1,fmt(r.heat),r.opens+' 次打开 · '+timeText(r.sec)+' · '+r.players+' 位玩家')}).join(''):
+   '<div class="card"><div class="empty"><div class="ea">🔥</div><b>榜单还在等待第一批玩家</b>打开任意一款游戏，次数与时长会自动计入。</div></div>';
+ }
+ h+='<div class="hint" style="text-align:center;margin-top:14px">热度按打开次数、游玩时长与玩家数计算</div>';
+ const box=$('#v-rank'),sig=key+'|'+(key==='cat'?UI.catRank:'')+'|'+order.join(',');
+ const reset=box.dataset.sig!==sig;box.dataset.sig=sig;box.innerHTML=h;
+ if(reset)box.scrollTop=0}
+
+/* ---------- 社区 ---------- */
+function allPosts(){const d=D();return[...d.posts,...Object.values(NET.posts)]
+ .sort((a,b)=>(b.ts||0)-(a.ts||0))}
+function forumPosts(gid){return allPosts().filter(p=>p.gameId===gid)}
+function renderCommunity(){
+ const key=subKey(),posts=allPosts(),on=NET.state==='connected';
+ let h='<div class="cmhead"><b>💬 玩家社区</b><span class="st '+(on?'':'off')+'"><i></i>'+
+  (on?'已连接':'离线保留')+'</span></div>';
+ if(key==='forum'){
+  // 每个游戏都有独立论坛，入口与帖子数均来自真实账本
+  const gs=GAMES.slice().sort((a,b)=>forumPosts(b.id).length-forumPosts(a.id).length);
+  h+='<div class="hint" style="margin-bottom:10px">每款游戏都有自己的论坛，共 '+gs.length+' 个</div>';
+  h+=gs.map(g=>{const n=forumPosts(g.id).length;
+   return '<div class="mrow" data-act="gameForum" data-id="'+esc(g.id)+'">'+
+    imgTag(g,'mi',g.name)+'<div class="mb"><b>'+esc(g.name)+'<i>论坛</i></b>'+
+    '<p>'+(n?n+' 条讨论 · '+esc(forumPosts(g.id)[0].title):'还没有讨论，来做第一个发帖的人')+'</p></div>'+
+    '<div class="mr">'+esc(g.cat)+'<em>›</em></div></div>'}).join('');
+  $('#v-community').innerHTML=h;return;
+ }
+ let list=posts;
+ if(key==='follow')list=posts.filter(p=>p.uid===DB.session||p.uid==='me'||p.self||NET.peers[p.uid]);
+ if(key==='topic')list=posts.slice().sort((a,b)=>(b.likes||0)-(a.likes||0));
+ const cats=['推荐',...new Set(posts.map(p=>(game(p.gameId)||{}).cat).filter(Boolean))];
+ if(UI.cmCat!=='推荐')list=list.filter(p=>(game(p.gameId)||{}).cat===UI.cmCat);
+ if(cats.length>1)h+='<div class="channel"><div class="rscroll">'+cats.map(c=>
+  '<button class="chip '+(UI.cmCat===c?'on':'')+'" data-act="cmCat" data-p="'+esc(c)+'">'+esc(c)+'</button>').join('')+
+  '</div><button class="cv" data-act="channel">⌄</button></div>';
+ const cards=list.map(p=>{
+  const g=game(p.gameId),hsh=[...String(p.id)].reduce((a,c)=>a+c.charCodeAt(0),0)%3;
+  return '<div class="cc h'+(hsh+1)+'" data-act="post" data-id="'+esc(p.id)+'"><div class="cv">'+
+   (g?imgTag(g,'',g.name):'<div class="ph">'+(p.avatar||'💬')+'</div>')+'</div>'+
+   '<div class="ct"><b>'+esc(p.title)+'</b>'+(p.text?'<p>'+esc(p.text)+'</p>':'')+
+   '<div class="meta"><span class="ca">'+(p.avatar?esc(p.avatar):avatarHTML(p.uid))+'</span>'+esc(p.name||'玩家')+
+   '<span class="lk">♡ '+(p.likes||0)+'</span></div></div></div>'});
+ h+=cards.length?'<div class="cols"><div class="col">'+
+   cards.filter((_,i)=>i%2===0).join('')+'</div><div class="col">'+
+   cards.filter((_,i)=>i%2===1).join('')+'</div></div>':
+  '<div class="card"><div class="empty"><div class="ea">💬</div><b>社区还很安静</b>发一条你正在玩的游戏，在线玩家会立刻看到。</div></div>';
+ h+='<div class="hint" style="text-align:center;margin-top:12px">共 '+posts.length+' 条内容</div>';
+ $('#v-community').innerHTML=h}
+
+/* ---------- 消息 ---------- */
+const MCATS=[['💬','回复与@','chat'],['★','成绩与战绩','score'],['👥','好友','social'],['✉️','系统通知','all']];
+function renderMessage(){
+ const d=D(),key=subKey();
+ let h='<div class="vhead"><h1>消息</h1><button class="vi" data-act="readAll">✨</button>'+
+  '<button class="vi" data-act="notifPref">⚙</button><button class="va" data-act="profile">'+avatarHTML(DB.session)+'</button></div>';
+ if(!d.settings.bannerOff)h+='<div class="mbanner"><span class="bi">🔔</span><span>立即开通知，游戏消息抢先知。<a data-act="notifPref">点击开启</a></span>'+
+  '<button class="bx" data-act="bannerOff">✕</button></div>';
+ h+='<div class="mcats">'+MCATS.map(x=>{
+  const n=d.notices.filter(v=>!v.read&&(x[2]==='all'||v.type===x[2]||
+   (x[2]==='social'&&['friend','gift'].includes(v.type)))).length;
+  return '<button data-act="msgCat" data-p="'+x[2]+'"><span class="cw"><span class="ci">'+x[0]+'</span>'+
+   (n?'<i class="cn">'+Math.min(n,99)+'</i>':'')+'</span><small>'+x[1]+'</small></button>'}).join('')+'</div>';
+ let list=d.notices.filter(n=>key==='unread'?!n.read:true);
+ if(UI.notifCat!=='all')list=list.filter(n=>n.type===UI.notifCat||
+  (UI.notifCat==='social'&&['friend','gift'].includes(n.type)));
+ h+='<div class="sec"><h2>最近消息</h2><span class="more">'+list.length+' 条'+
+  (UI.notifCat!=='all'?' · 已筛选':'')+'</span>'+
+  '<button class="msgsw '+(key==='unread'?'on':'')+'" data-act="msgToggle">'+
+  (key==='unread'?'全部消息':'只看未读')+'</button></div>';
+ h+=list.length?list.map(n=>{
+  const g=n.target&&game(n.target);
+  return '<div class="mrow" data-act="notice" data-id="'+esc(n.id)+'">'+
+   (g?imgTag(g,'mi',g.name):'<div class="mi">'+(n.type==='chat'?'💬':n.type==='score'?'★':'✉️')+'</div>')+
+   '<div class="mb"><b>'+esc(n.title)+'<i>'+({chat:'论坛',score:'战绩',system:'系统',friend:'好友',gift:'赠礼'}[n.type]||'消息')+'</i></b>'+
+   '<p>'+esc(n.text||'')+'</p></div><div class="mr">'+rel(n.ts)+'<em>⋮</em>'+(n.read?'':'<i></i>')+'</div></div>'
+ }).join(''):
+  '<div class="card"><div class="empty"><div class="ea">✉️</div><b>'+(key==='unread'?'没有未读消息':'还没有消息')+'</b>和其他玩家互动后，消息会自动出现在这里。</div></div>';
+ $('#v-message').innerHTML=h}
+
+/* ---------- 我的游戏 ---------- */
+/* 单一口径：统计卡、胶囊提示、列表与 mcount 全部走这里 */
+function mineList(key,d){
+ let list;
+ if(key==='reserve')list=GAMES.filter(g=>d.reserved.includes(g.id));
+ else if(key==='played')list=GAMES.filter(g=>playable(g)&&(d.stats[g.id]?.opens||0)>0);
+ else{
+  list=GAMES.filter(g=>d.installed.includes(g.id)&&playable(g));
+  if(key==='fav')list=list.filter(g=>d.fav.includes(g.id));
+  if(key==='recent')list=list.filter(g=>d.recent.includes(g.id));
+ }
+ if(UI.mineSort==='time')list.sort((x,y)=>(d.stats[y.id]?.sec||0)-(d.stats[x.id]?.sec||0));
+ else list.sort((x,y)=>d.recent.lastIndexOf(y.id)-d.recent.lastIndexOf(x.id));
+ return list;
+}
+function renderMine(){
+ const d=D(),a=ME()||{},key=subKey();
+ const total={opens:0,sec:0,plays:0};
+ for(const k in d.stats){const s=d.stats[k];total.opens+=s.opens||0;total.sec+=s.sec||0;total.plays+=s.plays||0}
+ const full=mineList(key,d),list=full.slice(0,20);
+ let h='<div class="vhead"><h1>我的游戏</h1><button class="vi" data-act="update">📲</button>'+
+  '<button class="vi" data-act="mineSort">▦</button><button class="vi" data-act="account">☰</button></div>';
+ h+='<div class="mine-top"><div class="av">'+avatarHTML(DB.session)+'</div>'+
+  '<div class="tx"><b>'+esc(a.nick||'玩家')+'</b><small>星轨编号 '+esc(a.uid||'')+' · 加入于 '+
+  new Date(a.created||Date.now()).toLocaleDateString('zh-CN')+'</small></div>'+
+  '<button class="go" data-act="profile">个人主页 ›</button></div>';
+ h+='<div class="mstats">'+
+  [[(total.sec/3600).toFixed(1),'游戏时长'],[mineList('played',d).length,'玩过'],
+   [d.scores.length,'成绩记录'],[d.installed.length,'已添加'],[d.posts.length,'动态']].map(x=>
+   '<div><b>'+esc(x[0])+'</b><small>'+x[1]+'</small></div>').join('')+'</div>';
+ h+='<div class="mchips">'+SUBS.mine.map(x=>
+   '<button class="'+(key===x[1]?'on':'')+'" data-act="mineFilter" data-p="'+x[1]+'">'+x[0]+'</button>').join('')+'</div>';
+ h+='<div class="mcount"><b>'+full.length+' 款</b><button class="btn sm" data-act="mineSort">'+
+  (UI.mineSort==='time'?'游玩时长':'最近玩过')+' ≡</button></div>';
+ h+=list.length?list.map(g=>{
+  const s=d.stats[g.id]||{},last=d.scores.filter(x=>x.gameId===g.id).slice(-1)[0];
+  return '<div class="mgrow"><div class="mt">'+imgTag(g,'mi',g.name)+
+   '<div class="t"><b>'+esc(g.name)+' '+badgeHTML(g)+'</b><small>'+
+   (!playable(g)?'预约中 · 开放后可进入':
+    !installed(g.id)?'已移除 · '+(last?rel(last.ts)+' 玩过':fmt(s.opens)+' 次打开'):
+    last?rel(last.ts)+' 玩过':(s.opens?fmt(s.opens)+' 次打开':'尚未开局'))+
+   ' <em>◷ '+timeText(s.sec)+'</em>'+(s.plays?' · '+fmt(s.plays)+' 局':'')+'</small></div>'+
+   '<button class="more" data-act="gameMenu" data-id="'+esc(g.id)+'">⋮</button></div>'+
+   '<div class="mb"><span class="grp">'+
+   '<button data-act="ptabFrom" data-id="'+esc(g.id)+'" data-p="stats">我的数据</button>'+
+   '<button data-act="gameForum" data-id="'+esc(g.id)+'">论坛</button>'+
+   '<button data-act="fav" data-id="'+esc(g.id)+'">'+(d.fav.includes(g.id)?'★ 已收藏':'☆ 收藏')+'</button></span>'+
+   (!playable(g)?'<button class="open soft" data-act="reserved" data-id="'+esc(g.id)+'">已预约</button>':
+     !installed(g.id)?'<button class="open soft" data-act="download" data-id="'+esc(g.id)+'">重新添加</button>':
+     '<button class="open" data-act="launch" data-id="'+esc(g.id)+'" '+(g.path?'':'disabled')+'>'+(g.path?'打开':'敬请期待')+'</button>')+'</div></div>'
+ }).join(''):
+  '<div class="card"><div class="empty"><div class="ea">🕹️</div><b>'+
+  (key==='all'?'这里还没有游戏':'这个筛选下还没有游戏')+'</b>'+
+  (key==='played'?'打开任意一款游戏，就会出现在「玩过」里。':
+   key==='reserve'?'去「找游戏」预约一款，就会出现在这里。':
+   '去「找游戏」点下载，喜欢的游戏就会收进这里。')+'</div></div>';
+ h+='<div class="sec"><h2>设置</h2></div><div class="card" style="overflow:hidden">'+
+  setRow('🌙','深色外观','减少夜间眩光','theme',d.settings.theme==='dark')+
+  setRow('✨','减少动效','关闭过渡与进场动画','reduce',d.settings.reduce)+
+  setRow('🛰️','玩家数据汇聚','在线时与其他玩家共享热度与动态','mqtt',d.settings.mqtt)+
+  setRow('☁️','云端自动同步','联网时自动备份','autoSync',d.settings.autoSync)+
+  '<div class="setrow" data-act="cloud"><span class="si">🔗</span><div class="st"><b>云端与同步</b>'+
+  '<small>'+esc(d.sync.status)+'</small></div><span class="more">›</span></div>'+
+  '<div class="setrow" data-act="notifPref"><span class="si">🔔</span><div class="st"><b>通知偏好</b>'+
+  '<small>关闭某类后不再写入消息</small></div><span class="more">›</span></div>'+
+  '<div class="setrow" data-act="account"><span class="si">👤</span><div class="st"><b>账号</b>'+
+  '<small>切换或创建账号，记录各自独立</small></div><span class="more">›</span></div>'+
+  '</div><div class="hint" style="text-align:center;margin-top:16px">NEBULA · v'+VER+'</div>';
+ $('#v-mine').innerHTML=h}
+function setRow(icon,title,sub,key,on){
+ return '<div class="setrow" data-act="toggle" data-p="'+key+'"><span class="si">'+icon+'</span>'+
+  '<div class="st"><b>'+title+'</b><small>'+sub+'</small></div>'+
+  '<span class="sw '+(on?'on':'')+'"></span></div>'}
+
+/* ==================== 游戏详情页 ==================== */
+function gameForumBody(g){
+ const ps=forumPosts(g.id);
+ return '<div class="psec"><div class="fhead"><b>💬 '+esc(g.name)+' · 论坛</b>'+
+  '<button class="btn sm pri" data-act="compose" data-id="'+esc(g.id)+'">发帖</button></div>'+
+  '<div class="hint" style="margin-bottom:12px">这里是这款游戏自己的论坛，共 '+ps.length+' 条讨论。</div>'+
+  (ps.length?ps.map(p=>'<div class="fpost" data-act="post" data-id="'+esc(p.id)+'">'+
+   '<div class="fa">'+(p.avatar?esc(p.avatar):avatarHTML(p.uid))+'</div><div class="fb"><b>'+esc(p.title)+'</b>'+
+   (p.text?'<p>'+esc(p.text)+'</p>':'')+'<small>'+esc(p.name||'玩家')+' · '+rel(p.ts)+'</small></div>'+
+   '<span class="fl">♡ '+(p.likes||0)+'</span></div>').join(''):
+   '<div class="card"><div class="empty"><div class="ea">💬</div><b>这个论坛还很安静</b>发一条关联本游戏的动态，就会出现在这里。</div></div>')+
+  '<div class="hint" style="margin-top:12px">在线时同步给其他人。</div></div>';
+}
+function pageTabBody(g){
+ const d=D(),s=d.stats[g.id]||{},k=UI.ptab;
+ if(k==='forum')return gameForumBody(g);
+ if(k==='stats'){
+  const mine=d.scores.filter(x=>x.gameId===g.id).slice(-10).reverse();
+  return '<div class="psec"><div class="pattrs" style="margin-top:0;border-top:0">'+
+   [[fmt(s.opens),'打开次数'],[timeText(s.sec),'游玩时长'],[fmt(s.plays),'完成对局'],[fmt(s.best),'个人最佳']].map(x=>
+    '<div><b>'+esc(x[0])+'</b><small>'+x[1]+'</small></div>').join('')+'</div>'+
+   '<div class="sec"><h2>最近成绩</h2></div>'+
+   (mine.length?mine.map(x=>'<div class="setrow"><span class="si" style="color:var(--brand);font-weight:800">'+fmt(x.score)+'</span>'+
+    '<div class="st"><b>完成一局</b><small>'+new Date(x.ts).toLocaleString('zh-CN')+'</small></div></div>').join(''):
+    '<div class="card"><div class="empty"><div class="ea">🎯</div><b>还没有成绩</b>完成一局后自动写入。</div></div>')+
+   '<div class="hint" style="margin-top:12px">只统计你自己的成绩</div></div>';
+ }
+ if(k==='notes'){
+  const ps=forumPosts(g.id);
+  return '<div class="psec"><div class="sec" style="margin-top:0"><h2>玩家评价</h2></div>'+
+   (ps.length?ps.map(p=>'<div class="card" style="padding:12px;margin-bottom:9px"><b style="font-size:12.5px">'+esc(p.title)+'</b>'+
+    '<div class="hint" style="margin-top:5px">'+esc(p.text||'')+'</div>'+
+    '<div class="hint" style="margin-top:7px">'+esc(p.name)+' · '+rel(p.ts)+'</div></div>').join(''):
+    '<div class="card"><div class="empty"><div class="ea">📝</div><b>还没有玩家评价</b>去论坛发一条关联本游戏的动态吧。</div></div>')+
+   '<button class="btn pri" style="width:100%;margin-top:10px" data-act="compose" data-id="'+esc(g.id)+'">写一条评价</button></div>';
+ }
+ return gpMedia(g)+gpIntro(g);
+}
+function gpMedia(g){
+ const k=UI.pmedia==='gameplay'?'gallery':UI.pmedia,m=gameMedia(g.id);let slides=[];
+ if(k==='trailer'){
+  // 视频画面保持干净：不加任何覆盖文字，观看时不被遮挡
+  slides=[{html:'<video src="'+esc(m.video)+'" controls playsinline poster="'+esc(g.img||'')+
+   '" onerror="MEDIAVIDEOFAIL(this,\''+esc(g.img||'')+'\')"></video>',
+   noCap:true,play:false}];
+ }else{
+  // 图集只收录玩家放入的截图，不放本游戏封面；载入失败的直接不显示
+  slides=[];
+  m.play.forEach(x=>slides.push({html:'<img src="'+esc(x.src)+'" alt="" '+
+   'onload="MEDIAOK(this)" onerror="MEDIANO(this)">',cap:'游戏截图 '+x.i,probe:true}));
+  slides.push({html:'<div class="sph" style="width:100%;height:100%;font-size:38px">🖼</div>',
+   cap:'暂无图片',empty:true});
+ }
+ return '<div class="pmedia" id="pmedia">'+slides.map(x=>
+   '<div class="slide'+(x.probe?' probe':'')+(x.empty?' mempty':'')+'"'+
+   (x.probe?' style="display:none"':'')+'>'+x.html+
+   (x.play?'<div class="play" data-act="mediaHint">▶</div>':'')+
+   (x.noCap?'':'<div class="cap">'+esc(x.cap)+'</div>')+'</div>').join('')+'</div>'+
+  '<div class="pcount" id="pcount"></div>'+
+  '<div class="mtabs">'+[['trailer','宣传片'],['gallery','图集']].map(x=>
+   '<button class="'+(k===x[0]?'on':'')+'" data-act="media" data-p="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>';
+}
+/* 探测成功才显示该图片；全部缺失时保留「暂无图片」占位 */
+function MEDIAOK(el){const s=el.closest('.slide');if(!s)return;
+ s.style.display='';s.classList.remove('probe');syncMediaCount()}
+function MEDIANO(el){const s=el.closest('.slide');if(s)s.remove();syncMediaCount()}
+function syncMediaCount(){const el=$('#pmedia'),pc=$('#pcount');if(!el||!pc)return;
+ const all=[...el.querySelectorAll('.slide')],
+  ok=all.filter(s=>s.style.display!=='none');
+ const empty=el.querySelector('.mempty');
+ if(empty)empty.style.display=ok.filter(s=>!s.classList.contains('mempty')).length>=1?'none':'';
+ const shown=[...el.querySelectorAll('.slide')].filter(s=>s.style.display!=='none');
+ const caps=shown.map((s,i)=>{const c=s.querySelector('.cap');
+  if(c){c.dataset.base=c.dataset.base||c.textContent;
+   c.textContent=c.dataset.base+(shown.length>1?' · '+(i+1)+'/'+shown.length:'');}return c});
+ pc.style.display=shown.length>1?'':'none';
+ pc.innerHTML=shown.map((_,i)=>'<i class="'+(i===0?'on':'')+'"></i>').join('')+
+  '<span>1 / '+shown.length+'</span>';
+ bindMediaScroll();}
+window.MEDIAOK=MEDIAOK;window.MEDIANO=MEDIANO;
+function MEDIAVIDEOFAIL(el,cover){if(el.dataset.failed)return;el.dataset.failed=1;
+ const s=document.createElement('div');s.className='sph';
+ s.style.cssText='position:absolute;inset:0;width:100%;height:100%;font-size:14px';
+ s.textContent='🎬 暂无宣传片';
+ el.style.display='none';el.parentNode.insertBefore(s,el);
+ const play=el.parentNode.querySelector('.play');if(play)play.remove();}
+window.MEDIAVIDEOFAIL=MEDIAVIDEOFAIL;
+function gpIntro(g){
+ const d=D(),s=d.stats[g.id]||{},r=hotRows().find(x=>x.gid===g.id),fav=d.fav.includes(g.id);
+ const tags=[g.cat];if(fav)tags.push('已收藏');
+ return '<div class="psec"><div class="ptitle">'+imgTag(g,'pi',g.name)+
+  '<div class="pt"><div class="pn"><b>'+esc(g.name)+'</b>'+badgeHTML(g)+'</div>'+
+  '<small>◉ 官方入驻</small></div>'+
+  '<div class="pr"><b>'+(r?fmt(r.heat):'0')+'</b></div></div>'+
+  '<div class="pattrs">'+[['🌿 推荐',fav?'已标记':'未标记'],[g.cat,'分类'],
+   [fmt(s.opens),'打开次数'],[timeText(s.sec),'游玩时长'],[fmt(s.plays),'完成对局']].map(x=>
+   '<div><b>'+esc(x[0])+'</b><small>'+x[1]+'</small></div>').join('')+'</div>'+
+  '<div class="sec"><h2>✦ 活动</h2></div><div class="card" style="padding:12px;display:flex;align-items:center;gap:10px">'+
+  '<span style="font-size:20px">🎯</span><div style="flex:1;min-width:0"><b style="font-size:12.5px">'+
+  (d.scores.some(x=>x.gameId===g.id)?'最近一局 '+fmt(d.scores.filter(x=>x.gameId===g.id).slice(-1)[0].score)+' 分':'还没有成绩记录')+
+  '</b><div class="hint">完成一局后自动写入</div></div>'+
+  '<button class="btn sm" data-act="ptab" data-p="stats">查看</button></div>'+
+  '<div class="ptags">'+tags.map(x=>'<button data-act="tagHint">'+esc(x)+'</button>').join('')+'</div>'+
+  '<div class="sec"><h2>📖 游戏介绍</h2></div><div class="pdesc">'+esc(g.desc||'这款游戏暂未填写介绍。')+'</div></div>'}
+function openPage(id){
+ const g=game(id);if(!g)return;UI.gid=id;UI.ptab='detail';UI.pmedia='trailer';
+ const tabs=[['detail','详情'],['stats','统计'],['notes','评价'],['forum','论坛']];
+ $('#page').innerHTML='<div class="phd"><button class="pback" data-act="pageClose">‹</button>'+
+  '<div class="ptabs">'+tabs.map(x=>'<button class="'+(UI.ptab===x[0]?'on':'')+'" data-act="ptab" data-p="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'+
+  '<button class="pmore" data-act="gameMenu" data-id="'+esc(id)+'">⋮</button></div>'+
+  '<div class="pbd" id="pbd">'+pageTabBody(g)+'</div>'+
+  '<div class="pft"><button class="pfi" data-act="ptab" data-p="forum"><i>💬</i>论坛</button>'+
+  '<button class="pfi" data-act="fav" data-id="'+esc(id)+'"><i>'+(D().fav.includes(id)?'★':'☆')+'</i>收藏</button>'+
+  primaryBtn(g)+'</div>';
+ $('#page').classList.add('on');$('#pbd').scrollTop=0;bindMediaScroll()}
+function closePage(){$('#page').classList.remove('on');$('#page').innerHTML='';UI.gid=null;
+ if(UI.view==='rank'){const v=$('#v-rank');if(v)v.scrollTop=0}}
+function pageRefresh(){const g=game(UI.gid);if(!g)return;
+ $$('#page .ptabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===UI.ptab));
+ const bd=$('#pbd');if(bd){bd.innerHTML=pageTabBody(g);bd.scrollTop=0;bindMediaScroll()}}
+function bindMediaScroll(){const el=$('#pmedia'),pc=$('#pcount');if(!el||!pc)return;
+ if(!pc.querySelector('i')){
+  const shown=[...el.querySelectorAll('.slide')].filter(s=>s.style.display!=='none');
+  pc.innerHTML=shown.map((_,i)=>'<i class="'+(i===0?'on':'')+'"></i>').join('')+
+   '<span>1 / '+shown.length+'</span>';}
+ const dots=[...pc.querySelectorAll('i')],lab=pc.querySelector('span'),n=dots.length;
+ pc.style.display=n>1?'':'none';
+ const upd=()=>{const i=Math.min(n-1,Math.max(0,Math.round(el.scrollLeft/el.clientWidth)));
+  dots.forEach((d,k)=>d.classList.toggle('on',k===i));if(lab)lab.textContent=(i+1)+' / '+n};
+ el.onscroll=upd;upd()}
+
+/* ==================== 动作层 ====================
+   每个 data-act 都在此登记；未登记的动作会在自检里被扫出来 */
+const ACTIONS={
+ close(){closeModal();if(!DB.session)showAuth()},
+ download(el){const id=el.dataset.id,g=game(id);
+  if(!g)return;
+  if(!playable(g)){toast('这款游戏还在预约中，开放后才能进入','err');return}
+  if(installed(id))return;
+  const d=D();d.installed.push(id);save();markDirty();
+  const beta=stOf(g)==='beta';
+  notice('system',beta?'已参与测试':'已加入我的游戏',
+   g.name+(beta?' 已可进入试玩':' 已收进「我的游戏」'),id);
+  toast(beta?'已参与测试 · 现在就能打开试玩':'已加入我的游戏','ok');
+  if(UI.gid===id)openPage(id);else render()},
+ reserve(el){const id=el.dataset.id,g=game(id);if(!g||reserved(id))return;
+  const d=D();d.reserved.push(id);save();markDirty();
+  notice('system','预约成功',g.name+' 已预约，开放后会出现在「我的游戏」',id);
+  toast('预约成功 · 游戏开放前无法进入','ok');
+  if(UI.gid===id)openPage(id);else render()},
+ reserved(el){const id=el.dataset.id,g=game(id);if(!g||!reserved(id))return;
+  modal({title:'取消预约',body:'<div class="card" style="padding:14px"><b style="font-size:13px">'+esc(g.name)+'</b>'+
+   '<div class="hint" style="margin-top:6px">取消后不再提醒这款游戏的开放动态，随时可以重新预约。</div></div>',
+   footer:'<button class="btn" data-act="close">再想想</button>'+
+    '<button class="btn pri" data-act="unreserve" data-id="'+esc(id)+'">取消预约</button>'})},
+ unreserve(el){const id=el.dataset.id,g=game(id),d=D();
+  if(!g||!d.reserved.includes(id))return;
+  d.reserved=d.reserved.filter(x=>x!==id);
+  d.notices=d.notices.filter(n=>!(n.target===id&&n.title==='预约成功'));
+  save();markDirty();refreshDots();closeModal();
+  toast('已取消预约','ok');
+  if(UI.gid===id)openPage(id);else if(UI.view==='mine'){renderMine();render()}else render()},
+ pickSwap(){UI.pickPage=(UI.pickPage||0)+1;renderHome();toast('已换一批')},
+ calTab(el){UI.calTab=el.dataset.p;renderHome()},
+ yearly(){const d=D(),a=ME()||{},total={sec:0,opens:0};
+  for(const k in d.stats){total.sec+=d.stats[k].sec||0;total.opens+=d.stats[k].opens||0}
+  const best=d.scores.slice().sort((x,y)=>y.score-x.score)[0],
+   days=Math.max(1,Math.ceil((Date.now()-(a.created||Date.now()))/86400000));
+  modal({title:'✦ 我的年度游戏报告',body:
+   '<div class="yrhead"><b>'+esc(a.nick||'玩家')+'</b><small>加入 NEBULA '+days+' 天 · 记录只属于你</small></div>'+
+   '<div class="mstats" style="margin-top:12px">'+
+    [[(total.sec/3600).toFixed(1),'小时'],[fmt(total.opens),'次打开'],
+     [d.scores.length,'局成绩'],[d.fav.length,'收藏']].map(x=>
+     '<div><b>'+esc(x[0])+'</b><small>'+x[1]+'</small></div>').join('')+'</div>'+
+   '<div class="sec" style="margin-top:16px"><h2>这一年的高光</h2></div>'+
+   '<div class="card" style="padding:13px"><b style="font-size:12.5px">'+
+   (best?esc((game(best.gameId)||{}).name||'一款游戏')+' · '+fmt(best.score)+' 分':'还没有成绩记录')+
+   '</b><div class="hint" style="margin-top:5px">'+
+   (best?'完成于 '+new Date(best.ts).toLocaleDateString('zh-CN'):'完成一局后，这里会留下你的第一个分数')+'</div></div>',
+   footer:'<button class="btn pri" data-act="close">收下报告</button>'})},
+ uninstall(el){const id=el.dataset.id,d=D();
+  if(!d.installed.includes(id))return;
+  d.installed=d.installed.filter(x=>x!==id);save();markDirty();closeModal();
+  toast('已移除','ok');render();renderMine()},
+ gameForum(el){const id=el.dataset.id;if(!game(id))return;
+  closeModal();openPage(id);UI.ptab='forum';pageRefresh()},
+ ptabFrom(el){const id=el.dataset.id;if(!game(id))return;
+  openPage(id);UI.ptab=el.dataset.p||'detail';pageRefresh()},
+ channel(){const cats=['推荐',...new Set(allPosts().map(p=>(game(p.gameId)||{}).cat).filter(Boolean))];
+  modal({title:'📺 选择频道',body:'<div class="ptags">'+cats.map(c=>
+   '<button data-act="cmCatGo" data-p="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>'+
+   '<div class="hint" style="margin-top:10px">频道按内容关联的分类生成。</div>',
+   footer:'<button class="btn pri" data-act="close">完成</button>'})},
+ cmCatGo(el){UI.cmCat=el.dataset.p;closeModal();renderCommunity()},
+ mineSort(){UI.mineSort=UI.mineSort==='time'?'recent':'time';renderMine();
+  toast(UI.mineSort==='time'?'按游玩时长排序':'按最近玩过排序')},
+ tab(el){UI.view=el.dataset.p;UI.search='';render();$$('.view').forEach(v=>v.scrollTop=0)},
+ sub(el){setSub(el.dataset.p)},
+ mineFilter(el){UI.sub.mine=el.dataset.p;renderMine()},
+ msgToggle(){UI.sub.message=subKey()==='unread'?'all':'unread';renderMessage()},
+ cat(el){UI.cat=el.dataset.p;renderHome()},
+ catRank(el){UI.catRank=el.dataset.p;renderRank()},
+ cmCat(el){UI.cmCat=el.dataset.p;renderCommunity()},
+ rankInfo(){modal({title:'🏆 榜单说明',body:
+  '<div class="pdesc">· <b>热门榜</b>：按打开次数与游玩时长生成热度<br>'+
+  '· <b>热玩榜</b>：按累计游玩时长排序<br>'+
+  '· <b>分类榜</b>：按分类与热度筛选<br>'+
+  '· <b>成绩榜</b>：只取每款游戏个人最高分</div>'+
+  '<div class="hint" style="margin-top:12px">在线时会汇总其他玩家的打开次数与时长；离线时记录保留，联网后补齐。</div>',
+  footer:'<button class="btn pri" data-act="close">知道了</button>'})},
+ game(el){openPage(el.dataset.id)},
+ launch(el){launchGame(el.dataset.id)},
+ fav(el){const id=el.dataset.id,d=D(),i=d.fav.indexOf(id);
+  if(i>=0){d.fav.splice(i,1);toast('已取消收藏')}else{d.fav.push(id);toast('已收藏','ok')}
+  save();markDirty();
+  if(UI.gid===id){const b=$('#page .pft [data-act="fav"] i');if(b)b.textContent=d.fav.includes(id)?'★':'☆';pageRefresh()}
+  else render()},
+ pageClose(){closePage()},
+ pageForum(){if(UI.gid){UI.ptab='forum';pageRefresh()}else{UI.view='community';UI.sub.community='forum';render()}},
+ ptab(el){const p=el.dataset.p;UI.ptab=p;pageRefresh()},
+ media(el){UI.pmedia=el.dataset.p;pageRefresh()},
+ mediaHint(){const g=game(UI.gid);
+  toast(!g?'返回游戏详情':!playable(g)?'这款游戏还在预约中，开放后可进入':
+   UI.pmedia==='gallery'?'左右滑动浏览图集，点底部按钮进入游戏':
+   '点播放器控件即可观看')},
+ tagHint(){const g=game(UI.gid);toast(g?'✦ '+g.tag:'这款游戏的亮点')},
+ gameMenu(el){const id=el.dataset.id,g=game(id),d=D();
+  modal({title:g.name,body:'<div class="card" style="overflow:hidden">'+
+   (playable(g)?'<div class="setrow" data-act="launch" data-id="'+esc(id)+'"><span class="si">▶</span><div class="st"><b>打开游戏</b><small>进入这款游戏</small></div><span class="more">›</span></div>':
+    '<div class="setrow" data-act="reserved" data-id="'+esc(id)+'"><span class="si">◷</span><div class="st"><b>预约中</b><small>开放前无法进入游戏</small></div><span class="more">›</span></div>')+
+   '<div class="setrow" data-act="fav" data-id="'+esc(id)+'"><span class="si">★</span><div class="st"><b>'+(d.fav.includes(id)?'取消收藏':'加入收藏')+'</b></div><span class="more">›</span></div>'+
+   '<div class="setrow" data-act="gameForum" data-id="'+esc(id)+'"><span class="si">💬</span><div class="st"><b>本游戏论坛</b><small>这款游戏的讨论区</small></div><span class="more">›</span></div>'+
+   '<div class="setrow" data-act="compose" data-id="'+esc(id)+'"><span class="si">✍️</span><div class="st"><b>写一条动态</b><small>分享给其他玩家</small></div><span class="more">›</span></div>'+
+   (installed(id)&&playable(g)?'<div class="setrow" data-act="uninstall" data-id="'+esc(id)+'"><span class="si">🗑</span><div class="st"><b>卸载</b><small>从我的游戏移除</small></div><span class="more">›</span></div>':'')+
+   '</div>',footer:'<button class="btn" data-act="close">关闭</button>'})},
+ compose(el){const gid=el.dataset.id||'',d=D();
+  modal({title:'✍️ 发布动态',body:
+   '<div class="field"><span>标题</span><input id="cmTitle" maxlength="40" placeholder="说说你正在玩的游戏"></div>'+
+   '<div class="field textarea"><span>正文</span><textarea id="cmText" maxlength="220" placeholder="分享感受、玩法或想找的队友…"></textarea></div>'+
+   '<div class="field"><span>关联</span><select id="cmGame"><option value="">不关联游戏</option>'+
+   GAMES.map(g=>'<option value="'+esc(g.id)+'" '+(gid===g.id?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select></div>'+
+   '<div class="hint">发布后会出现在社区与这款游戏的论坛。</div>',
+   footer:'<button class="btn" data-act="close">取消</button><button class="btn pri" data-act="publish">发布</button>',
+   mount:()=>setTimeout(()=>$('#cmTitle')?.focus(),100)})},
+ publish(){const t=$('#cmTitle'),x=$('#cmText'),s=$('#cmGame');
+  const title=String(t?.value||'').trim().slice(0,40);
+  if(!title){toast('先写个标题吧','err');return}
+  const text=String(x?.value||'').trim().slice(0,220),gid=String(s?.value||''),d=D(),a=ME();
+  const p={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),uid:DB.session,
+   name:a.nick,avatar:a.avatar||'🚀',title,text,gameId:gid,likes:0,ts:Date.now()};
+  d.posts.push(p);if(d.posts.length>120)d.posts=d.posts.slice(-120);save();
+  netPublish('nebula/v3/forum',{uid:DB.session,name:p.name,avatar:p.avatar,id:p.id,title,text,gameId:gid,ts:p.ts});
+  closeModal();markDirty();
+  if(UI.gid&&$('#page').classList.contains('on')){UI.ptab='forum';pageRefresh()}
+  else if(UI.view==='community')render();
+  else{UI.view='community';UI.sub.community='recommend';render()}
+  toast(NET.state==='connected'?'已发布 · 在线玩家即时可见':'已发布 · 等待连接后汇聚','ok')},
+ post(el){const p=allPosts().find(x=>x.id===el.dataset.id);if(!p)return;
+  const g=game(p.gameId);
+  modal({title:'💬 社区动态',body:'<div class="card" style="padding:14px">'+
+   (g?'<div class="hint" style="margin-bottom:8px">关联游戏 · '+esc(g.name)+'</div>':'')+
+   '<b style="font-size:15px">'+esc(p.title)+'</b>'+
+   (p.text?'<div class="pdesc" style="margin-top:8px">'+esc(p.text)+'</div>':'')+
+   '<div class="hint" style="margin-top:10px">'+esc(p.name||'玩家')+' · '+rel(p.ts)+' · ♡ '+(p.likes||0)+'</div></div>',
+   footer:'<button class="btn" data-act="like" data-id="'+esc(p.id)+'">♡ 喜欢</button>'+
+    (g?'<button class="btn pri" data-act="gameForum" data-id="'+esc(g.id)+'">看游戏</button>':'<button class="btn pri" data-act="close">关闭</button>')})},
+ like(el){const p=allPosts().find(x=>x.id===el.dataset.id);if(!p)return;
+  const d=D(),q=d.posts.find(x=>x.id===p.id);
+  if(q){if(q.liked){toast('已经喜欢过啦');return}q.liked=true;q.likes=(q.likes||0)+1}else p.likes=(p.likes||0)+1;
+  save();netPublish('nebula/v3/like',{uid:DB.session,id:p.id,ts:Date.now()});
+  toast('已喜欢','ok');closeModal();
+  if(UI.gid&&$('#page').classList.contains('on'))pageRefresh();
+  else if(UI.view==='community')render()},
+ msgCat(el){UI.notifCat=el.dataset.p;
+  if(el.dataset.p==='all'){UI.view='message';UI.sub.message='all';render();ACTIONS.notif();return}
+  modal({title:'✉️ '+({chat:'回复与@',score:'成绩与战绩',social:'好友与赠礼'}[el.dataset.p]||'消息'),
+   body:notifList(el.dataset.p),footer:'<button class="btn pri" data-act="close">关闭</button>'})},
+ notif(){modal({title:'🔔 消息中心',body:notifList('all')+
+   '<div class="hint" style="margin-top:12px">共 '+D().notices.length+' 条消息</div>',
+   footer:(D().notices.length?'<button class="btn" data-act="readAll">全部已读</button>':'')+
+    '<button class="btn pri" data-act="close">关闭</button>'})},
+ notifPref(){const d=D(),pf=d.settings.notifOff||{};
+  const types=[['chat','回复与@'],['score','成绩与战绩'],['friend','好友与赠礼'],['system','系统通知']];
+  modal({title:'🔔 通知偏好',body:'<div class="card" style="overflow:hidden">'+types.map(x=>
+   setRow('•',x[1],'关闭后该类事件不再写入消息','np:'+x[0],!pf[x[0]])).join('')+'</div>'+
+   '<div class="hint" style="margin-top:10px">成绩、游玩与动态不受影响。</div>',
+   footer:'<button class="btn pri" data-act="close">完成</button>'})},
+ readAll(){const d=D();d.notices.forEach(n=>n.read=true);save();refreshDots();
+  closeModal();toast('已全部标为已读','ok');if(UI.view==='message')render()},
+ notice(el){const d=D(),n=d.notices.find(x=>x.id===el.dataset.id);if(!n)return;
+  n.read=true;save();refreshDots();
+  if(n.target&&game(n.target)){closeModal();openPage(n.target);return}
+  modal({title:'✉️ 消息',body:'<div class="card" style="padding:14px"><b style="font-size:14px">'+esc(n.title)+'</b>'+
+   '<div class="pdesc" style="margin-top:8px">'+esc(n.text||'')+'</div>'+
+   '<div class="hint" style="margin-top:10px">'+new Date(n.ts).toLocaleString('zh-CN')+'</div></div>',
+   footer:'<button class="btn pri" data-act="close">知道了</button>'})},
+ bannerOff(){const d=D();d.settings.bannerOff=true;save();renderMessage()},
+ toggle(el){const k=el.dataset.p,d=D();
+  if(k.startsWith('np:')){const t=k.slice(3);d.settings.notifOff=d.settings.notifOff||{};
+   d.settings.notifOff[t]=!d.settings.notifOff[t];save();ACTIONS.notifPref();return}
+  const map={theme:'theme',reduce:'reduce',mqtt:'mqtt',autoSync:'autoSync'};
+  if(k==='theme'){d.settings.theme=d.settings.theme==='dark'?'light':'dark';applyTheme()}
+  else if(k==='reduce'){d.settings.reduce=!d.settings.reduce;applyTheme()}
+  else if(k==='mqtt'){d.settings.mqtt=!d.settings.mqtt;if(d.settings.mqtt)netConnect();
+   else{if(NET.ws)try{NET.ws.close()}catch(e){}NET.ws=null;netState('offline')}}
+  else if(k==='autoSync'){d.settings.autoSync=!d.settings.autoSync}
+  else return;
+  save();renderMine();toast(({theme:'外观',reduce:'动效',mqtt:'玩家数据汇聚',autoSync:'云端自动同步'}[k]||'设置')+'已更新','ok')},
+ profile(){const a=ME(),d=D(),total={sec:0};for(const k in d.stats)total.sec+=d.stats[k].sec||0;
+  modal({title:'👤 个人主页',body:'<div class="mine-top" style="box-shadow:none"><div class="av">'+avatarHTML(DB.session)+'</div>'+
+   '<div class="tx"><b>'+esc(a.nick)+'</b><small>星轨编号 '+esc(a.uid)+'</small></div></div>'+
+   '<div class="mstats" style="margin-top:12px">'+[[GAMES.filter(g=>d.fav.includes(g.id)).length,'收藏'],
+    [d.posts.length,'动态'],[d.scores.length,'成绩'],[(total.sec/3600).toFixed(1),'小时']].map(x=>
+    '<div><b>'+esc(x[0])+'</b><small>'+x[1]+'</small></div>').join('')+'</div>'+
+   '<div class="hint" style="margin-top:12px">资料、成绩与设置保存在此设备；联网时会备份到你的账号。</div>'+
+   '<input type="file" id="avatarFile" accept="image/*" style="display:none">',
+   footer:'<button class="btn" data-act="uploadAvatar">本地上传</button>'+
+    '<button class="btn pri" data-act="close">完成</button>'})},
+ uploadAvatar(){const f=$('#avatarFile');if(f){f.value='';f.click()}else toast('请先打开个人主页','err')},
+ update(){checkUpdate(true)},
+ cloud(){const d=D();
+  modal({title:'☁️ 云端与同步',body:
+   '<div class="card" style="padding:14px;margin-bottom:12px"><b style="font-size:13px">当前状态</b>'+
+   '<div class="hint" style="margin-top:6px">'+esc(d.sync.status)+'</div>'+
+   '<div class="hint">上次成功：'+(d.sync.last?new Date(d.sync.last).toLocaleString('zh-CN'):'尚未同步')+
+   '</div></div>'+
+   '<div class="field"><span>节点</span><input id="cloudUrl" value="'+esc(d.settings.cloud||CLOUD_DEFAULT)+'"></div>'+
+   '<div class="hint">留空使用默认节点。联网时会备份账号、成绩、动态与设置。</div>',
+   footer:'<button class="btn" data-act="cloudSave">保存</button><button class="btn" data-act="syncNow">立即同步</button>'+
+    '<button class="btn pri" data-act="update">检查更新</button>'})},
+ cloudSave(){const v=$('#cloudUrl');const d=D();
+  d.settings.cloud=String(v?.value||'').trim()||CLOUD_DEFAULT;save();toast('节点已保存','ok');cloudSync(true)},
+ syncNow(){cloudSync(true);toast('正在同步…')},
+ account(){const acc=Object.values(DB.accounts);
+  modal({title:'👤 账号',body:'<div class="card" style="overflow:hidden">'+acc.map(a=>
+   '<div class="setrow" data-act="switchAccount" data-p="'+esc(a.uid)+'"><span class="si">'+esc(a.avatar||'🚀')+'</span>'+
+   '<div class="st"><b>'+esc(a.nick)+(a.uid===DB.session?' （当前）':'')+'</b><small>'+esc(a.username)+'</small></div><span class="more">›</span></div>').join('')+
+   '</div><div class="hint" style="margin-top:10px">每个账号的成绩、收藏与动态各自独立。</div>',
+   footer:'<button class="btn" data-act="register">新建账号</button><button class="btn pri" data-act="close">完成</button>'})},
+ switchAccount(el){if(el.dataset.p===DB.session){closeModal();return}
+  DB.session=el.dataset.p;save();closeModal();applyTheme();netConnect();render();markDirty();
+  toast('已切换账号','ok')},
+ register(){showAuth(true)},
+ search(){modal({title:'🔍 搜索',body:'<div class="field"><span>🔍</span><input id="searchBox" placeholder="游戏名 / 分类 / 介绍" value="'+esc(UI.search)+'"></div>'+
+  '<div class="hint">输入后点「筛选」，会即时作用于「找游戏」。</div>',
+  footer:'<button class="btn" data-act="searchClear">清空</button><button class="btn pri" data-act="searchGo">筛选</button>',
+  mount:()=>setTimeout(()=>$('#searchBox')?.focus(),100)})},
+ searchGo(){UI.search=String($('#searchBox')?.value||'').trim();closeModal();
+  UI.view='home';UI.sub.home='recommend';render()},
+ searchClear(){UI.search='';closeModal();UI.view='home';render()},
+ authTab(el){$$('#authTabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===el.dataset.p));
+  const reg=el.dataset.p==='register';$('#authSubmit').textContent=reg?'创建账号':'登录';
+  $('#authNick').style.display=reg?'':'none'},
+ authSubmit(){doAuth()},
+ me(){UI.view='mine';render()}
+};
+function notifList(cat){const d=D(),list=d.notices.filter(n=>cat==='all'||n.type===cat||
+ (cat==='social'&&['friend','gift'].includes(n.type)));
+ return list.length?list.map(n=>'<div class="mrow" data-act="notice" data-id="'+esc(n.id)+'">'+
+  '<div class="mi">'+(n.type==='chat'?'💬':n.type==='score'?'★':n.type==='friend'?'👥':'✉️')+'</div>'+
+  '<div class="mb"><b>'+esc(n.title)+'</b><p>'+esc(n.text||'')+'</p></div>'+
+  '<div class="mr">'+rel(n.ts)+(n.read?'':'<i></i>')+'</div></div>').join(''):
+  '<div class="card"><div class="empty"><div class="ea">✉️</div><b>这一类还没有消息</b>事件发生后会自动出现在这里。</div></div>'}
+
+/* ---------------- 启动、时长与成绩桥 ---------------- */
+function launchGame(id){
+ const g=game(id);if(!g||!g.path)return;
+ if(!playable(g)){toast('预约中的游戏暂时还不能进入','err');return}
+ const d=D(),s=d.stats[id]||(d.stats[id]={opens:0,sec:0,best:0,plays:0});
+ s.opens=(s.opens||0)+1;d.recent=d.recent.filter(x=>x!==id);d.recent.push(id);
+ if(d.recent.length>20)d.recent.shift();
+ UI.launchAt=Date.now();UI.launchId=id;
+ BRIDGE.token='nb'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+ BRIDGE.last=Date.now();BRIDGE.used=false;save();netPublishPlay();markDirty();
+ const q='?nebula_token='+encodeURIComponent(BRIDGE.token)+
+  '&nebula_uid='+encodeURIComponent(DB.session||'')+
+  '&nebula_game='+encodeURIComponent(id)+
+  '&nebula_name='+encodeURIComponent(ME()?.nick||'')+
+  '&nebula_theme='+encodeURIComponent(d.settings.theme)+
+  (d.settings.theme==='light'?'&nebula_light=1':'');
+ let opened=false;
+ try{const w=window.open(g.path+q,'_blank');opened=!!w}catch(e){}
+ if(!opened){try{const a=document.createElement('a');a.href=g.path+q;a.target='_blank';a.rel='noopener';a.click();opened=true}catch(e){}}
+ if(!opened)toast('暂时无法打开，请稍后再试','err');
+ if(UI.view==='mine')renderMine();
+}
+function closeLaunch(){
+ if(!UI.launchAt)return;
+ const sec=Math.round((Date.now()-UI.launchAt)/1000),g=game(UI.launchId);
+ UI.launchAt=0;
+ // 模板已通过 GAME_PLAY 精确上报时，不再用可见性估算重复计时
+ if(g&&sec>0&&sec<6*3600&&!BRIDGE.used){const d=D(),s=d.stats[g.id];if(s){s.sec=(s.sec||0)+sec;save();netPublishPlay();markDirty()}}
+ UI.launchId=null}
+/* ---------------- 平台 ↔ 游戏桥 ----------------
+   兼容随包模板的 __nebula / GAME_* 协议，也接受简化的 nebula-score 协议。
+   所有成绩都必须是玩法产生的结果；平台侧只做校验与记账，不生成数据。 */
+const BRIDGE={token:'',last:0,used:false};
+window.addEventListener('message',e=>{
+ const m=e.data;if(!m||typeof m!=='object')return;
+ const d=D();
+ if(m.__nebula){
+  if(!BRIDGE.token||m.token!==BRIDGE.token)return;   // 一次性会话校验
+  const id=m.gameId||UI.launchId;if(!game(id))return;
+  const s=d.stats[id]||(d.stats[id]={opens:0,sec:0,best:0,plays:0});
+  if(m.type==='GAME_READY'){BRIDGE.last=Date.now();return}
+  if(m.type==='GAME_PLAY'){
+   const sec=Number(m.seconds)||0,now=Date.now(),gap=(now-BRIDGE.last)/1000;
+   // 每 10 秒一次；拒绝 >15 秒或间隔异常的报文，避免重复计时
+   if(sec>0&&sec<=15&&gap>=7&&gap<60){s.sec=(s.sec||0)+sec;BRIDGE.last=now;BRIDGE.used=true;save();netPublishPlay();markDirty()}
+   return}
+  if(m.type==='GAME_EXIT'){closeLaunch();return}
+  if(m.type==='GAME_SCORE'){
+   const sc=Math.max(0,Math.round(Number(m.score)||0));
+   recordScore(id,sc,m.meta||{});return}
+  return}
+ if(m.type==='nebula-score'){
+  const id=m.gameId||UI.launchId;if(!game(id))return;
+  recordScore(id,Math.max(0,Math.round(Number(m.score)||0)),m.meta||{});return}
+ if(m.type==='nebula-heartbeat'){UI.launchAt=Date.now()}
+});
+function recordScore(id,sc,meta){
+ const d=D(),s=d.stats[id]||(d.stats[id]={opens:0,sec:0,best:0,plays:0});
+ d.scores.push({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
+  gameId:id,score:sc,ts:Date.now(),meta});
+ if(d.scores.length>400)d.scores=d.scores.slice(-400);
+ s.plays=(s.plays||0)+1;s.best=Math.max(s.best||0,sc);
+ if(!d.settings.notifOff?.score)notice('score','新成绩已记录',gName(id)+' · '+fmt(sc)+' 分',id);
+ save();netPublishPlay();markDirty();
+ if(UI.view==='rank'||UI.view==='mine'||UI.view==='home')render();
+ else if(UI.gid===id)pageRefresh();
+}
+const gName=id=>(game(id)||{}).name||'游戏';
+document.addEventListener('visibilitychange',()=>{if(document.hidden)closeLaunch()});
+window.addEventListener('beforeunload',closeLaunch);
+let dirtyTimer=null;
+function markDirty(){if(!D().settings.autoSync)return;clearTimeout(dirtyTimer);
+ dirtyTimer=setTimeout(()=>cloudSync(false),4000)}
+
+/* ---------------- 登录 / 注册 ---------------- */
+function showAuth(force){
+ const acc=Object.keys(DB.accounts).length;
+ modal({title:acc?'👋 欢迎回来':'👋 欢迎来到 NEBULA',body:
+  '<div class="hint" style="margin-bottom:12px">'+(acc?'已有 '+acc+' 个账号，登录后记录会保留。':'创建账号，成绩与收藏就会跟着你。')+'</div>'+
+  '<div class="rscroll" id="authTabs" style="margin-bottom:12px">'+
+   '<button class="chip '+(force?'':'on')+'" data-act="authTab" data-p="login">登录</button>'+
+   '<button class="chip '+(force?'on':'')+'" data-act="authTab" data-p="register">注册</button></div>'+
+  '<div class="field"><span>账号</span><input id="auUser" placeholder="用户名" autocomplete="off"></div>'+
+  '<div class="field" id="authNick" style="display:'+(force?'':'none')+'"><span>昵称</span><input id="auNick" placeholder="展示给其他玩家"></div>'+
+  '<div class="field"><span>密码</span><input id="auPwd" type="password" placeholder="至少 6 位"></div>'+
+  '<div class="hint">账号只保存在这台设备；联网后会备份到你的云端空间。</div>',
+  footer:'<button class="btn pri" id="authSubmit" data-act="authSubmit">'+(force?'创建账号':'登录')+'</button>',
+  mount:()=>{$$('[data-act="authTab"]').forEach(b=>b.classList.toggle('on',force?b.dataset.p==='register':b.dataset.p==='login'))}});
+}
+function doAuth(){
+ const reg=$('#authTabs .chip.on')?.dataset.p==='register';
+ const u=String($('#auUser')?.value||'').trim(),p=String($('#auPwd')?.value||'');
+ const nick=String($('#auNick')?.value||'').trim();
+ if(!u||!p){toast('请填写账号和密码','err');return}
+ if(p.length<6){toast('密码至少 6 位','err');return}
+ const found=Object.values(DB.accounts).find(a=>a.username===u);
+ if(reg){if(found){toast('这个用户名已存在','err');return}
+  const uid='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  DB.accounts[uid]={uid,username:u,pass:p,nick:nick||u,avatar:'🚀',created:Date.now()};
+  DB.session=uid;save();closeModal();applyTheme();netConnect();render();markDirty();
+  toast('账号已创建，欢迎 '+DB.accounts[uid].nick,'ok');
+ }else{
+  if(!found||found.pass!==p){toast('账号或密码不对','err');return}
+  DB.session=found.uid;save();closeModal();applyTheme();netConnect();render();markDirty();
+  toast('欢迎回来，'+found.nick,'ok');
+ }
+}
+function applyTheme(){const d=D(),h=document.documentElement;
+ h.dataset.theme=d.settings.theme==='dark'?'dark':'light';
+ h.dataset.reduce=d.settings.reduce?'1':'0';
+ document.querySelector('meta[name=theme-color]').content=d.settings.theme==='dark'?'#0e1218':'#f5f6f8'}
+
+/* ---------------- 全局委托 ---------------- */
+document.addEventListener('click',e=>{
+ const el=e.target.closest&&e.target.closest('[data-act]');if(!el)return;
+ const fn=ACTIONS[el.dataset.act];
+ if(fn){if(el.disabled)return;e.stopPropagation();try{fn(el,e)}catch(err){console.error('act',el.dataset.act,err);toast('这个操作暂时没成功，请再试一次','err')}}
+ else console.warn('未登记动作',el.dataset.act);
+});
+document.addEventListener('change',e=>{
+ if(e.target&&e.target.id==='avatarFile'){
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(!/^image\//.test(f.type)){toast('请选择图片文件','err');return}
+  if(f.size>8*1024*1024){toast('图片太大了，换一张小一点的','err');return}
+  const rd=new FileReader();
+  rd.onload=()=>{const im=new Image();
+   im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;
+    const x=c.getContext('2d');const s=Math.min(im.width,im.height);
+    x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,160,160);
+    const a=ME();if(!a)return;a.avatarImg=c.toDataURL('image/jpeg',.82);save();markDirty();
+    ACTIONS.profile();render();toast('头像已更新','ok')};
+   im.onerror=()=>toast('图片读取失败','err');im.src=rd.result};
+  rd.onerror=()=>toast('图片读取失败','err');rd.readAsDataURL(f);
+ }
+});
+$$('.view').forEach(v=>v.addEventListener('scroll',()=>{
+ if(UI.view==='home')$('.app').classList.toggle('collapsed',v.scrollTop>40);
+},{passive:true}));
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){if($('#page').classList.contains('on'))closePage();else closeModal()}
+ if(e.key==='Enter'&&e.target.id==='auPwd')doAuth();
+ if(e.key==='Enter'&&e.target.id==='searchBox')ACTIONS.searchGo();
+});
+/* ---------------- 启动 ---------------- */
+window.IMGFAIL=IMGFAIL;
+applyTheme();
+if(DB.session&&DB.accounts[DB.session]){render();netConnect();setTimeout(()=>cloudSync(false),1800)}
+else{render();setTimeout(showAuth,320)}
+
+</script>
+</body>
+</html>
